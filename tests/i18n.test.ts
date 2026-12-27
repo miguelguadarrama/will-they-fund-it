@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { instructions } from "../lib/ai-summary.ts";
+import { assessmentRequest } from "../lib/ai-assessment.ts";
+import { summaryRequest } from "../lib/ai-summary.ts";
 import { checkFund } from "../lib/check.ts";
 import { COUNTRIES, countryNames, findCountries } from "../lib/countries.ts";
 import { toFundPack, type FundRow } from "../lib/fund-pack.ts";
@@ -33,8 +34,10 @@ for (const lang of Object.keys(languages)) {
   const t: Messages = (await import(`../lib/i18n/${lang}.json`, { with: { type: "json" } })).default;
 
   test(`${lang}: messages, placeholders and country labels`, () => {
-    assert.ok(instructions(lang).includes("in " + languages[lang] + ","));
-    assert.ok(instructions(lang).includes("as common English names"));
+    const summary = { themes: [], countries: [], org: null, beneficiaries: "" };
+    for (const { system } of [summaryRequest("An idea", lang), assessmentRequest("An idea", summary, funds[0], lang)]) {
+      assert.ok(system?.[0].text?.includes("in " + languages[lang] + ","));
+    }
     assert.deepEqual(structure(t), structure(en));
     for (const phrase of [t.home.intro, t.directory.run, t.home.result.single, t.home.result.multiple]) {
       assert.equal(phrase.split("*").length, 3);

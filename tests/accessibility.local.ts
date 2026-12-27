@@ -154,10 +154,11 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     await route.fallback();
   });
   await button("Check document").press("Enter");
-  await page.getByRole("status").filter({ hasText: "Processing your idea" }).waitFor();
-  assert.ok(await page.getByText("Document read", { exact: true }).isVisible());
-  await audit("document processing");
+  await focused("h1");
+  await page.getByRole("status").filter({ hasText: "Reading your idea" }).waitFor({ state: "attached" });
+  await audit("progress in forced colors");
   pending.resolve();
+  await page.waitForURL(/#results$/);
   await focused("h1");
   await audit("document results in forced colors");
   assert.ok(await page.locator("h3 button[aria-expanded=false]").filter({ hasText: "Not clear yet" }).count());
@@ -168,17 +169,31 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await button("Hardier crops").press("Enter");
   await focused("#idea");
   await button("Check my idea").press("Enter");
+  await page.waitForURL(/#results$/);
   await focused("h1");
-  await audit("summary");
-  await button("Remove Nepal").press("Enter");
-  await focused("#country");
-  await page.locator("#country").selectOption({ label: "Nepal" });
-  await button("Clear all").press("Enter");
-  await button("Check funds").press("Enter");
-  await focused("fieldset[aria-invalid=true] input");
-  await audit("fund selection error");
-  await button("Select all").press("Enter");
-  await button(/Check \d+ funds?/).press("Enter");
+  // Editing keeps the text, and Back returns to the same results.
+  await button("Edit your idea").press("Enter");
+  await focused("h1");
+  assert.match(await page.locator("#idea").inputValue(), /Nepal/);
+  await page.goBack();
+  await focused("h1");
+  assert.ok(await button("Edit your idea").isVisible());
+
+  // A check can be cancelled, and its late answer is ignored.
+  await button("Edit your idea").press("Enter");
+  const held = Promise.withResolvers<void>();
+  await page.route("**/*", async (route) => {
+    if (route.request().method() === "POST") await held.promise;
+    await route.fallback();
+  });
+  await button("Check my idea").press("Enter");
+  await button("Cancel").press("Enter");
+  await focused("h1");
+  held.resolve();
+  await page.waitForTimeout(300);
+  assert.ok(await page.locator("#idea").isVisible());
+  await button("Check my idea").press("Enter");
+  await page.waitForURL(/#results$/);
   await focused("h1");
   const overview = page.getByRole("list", { name: "Funds by fit" }).getByRole("button");
   const toggles = page.locator("h3 button[aria-expanded]");
@@ -240,11 +255,11 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     await audit(lang + " home");
     await button(t.home.samples[1].label).press("Enter");
     await button(t.home.check).press("Enter");
+    await page.waitForURL(/#results$/);
     await focused("h1");
-    await audit(lang + " summary");
-    assert.equal(await page.locator("#org").inputValue(), "ngo");
-    await page.locator(".panel button[type=submit]").press("Enter");
-    await focused("h1");
+    assert.ok(await page.getByText(t.home.fallback).isVisible());
+    assert.ok(await page.getByText(t.home.result.basicDisclaimer).isVisible());
+    assert.equal(await page.getByText(t.home.result.label).count(), 0);
     await audit(lang + " results");
     assert.ok(await page.getByRole("list", { name: t.home.result.ranking }).isVisible());
     await button(t.home.result.restart).press("Enter");

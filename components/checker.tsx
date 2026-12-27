@@ -2,37 +2,33 @@
 
 import { useHome, useLanguage } from "./language";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { checkFund } from "@/lib/check";
-import { readSummary, type Reading } from "@/lib/read-summary";
-import type { FundPack, Summary } from "@/lib/types";
+import { checkIdea } from "@/app/actions";
+import { assessedFund, checkFund } from "@/lib/check";
+import { runCheck, type Checked, type Progress as Steps } from "@/lib/run-check";
+import type { FundPack } from "@/lib/types";
 import { Footer } from "./footer";
 import { Header } from "./header";
 import { Composer } from "./composer";
+import { Progress } from "./progress";
 import { Results } from "./results";
-import { SummaryForm } from "./summary-form";
 
-type Step = "write" | "confirm" | "results";
-type Source = { ai: boolean } & ({ kind: "typed"; text: string } | { kind: "document"; shortened: boolean });
+type Step = "write" | "checking" | "results";
+type Source = { text: string; document: boolean; shortened: boolean };
 
-const HASH: Record<Step, string> = { write: "", confirm: "#summary", results: "#results" };
-
-const EMPTY: Summary = { themes: [], countries: [], org: null, beneficiaries: "" };
+const RESULTS_HASH = "#results";
+const START: Steps = { read: false, done: [] };
 
 export function Checker({ funds, children }: { funds: FundPack[]; children: ReactNode }) {
   const { lang, t } = useLanguage();
   const home = useHome();
   const [step, setStep] = useState<Step>("write");
   const [text, setText] = useState("");
-  const [reading, setReading] = useState(false);
-  const [source, setSource] = useState<Source | null>(null);
-  const [summary, setSummary] = useState<Summary>(EMPTY);
-  const [selected, setSelected] = useState(() => funds.map((fund) => fund.id));
+  const [progress, setProgress] = useState(START);
+  const [result, setResult] = useState<(Checked & { source: Source }) | null>(null);
   const top = useRef<HTMLElement>(null);
   const moved = useRef(false);
-
-  // Old history entries may point at a discarded draft or an empty selection.
-  const canConfirm = source !== null;
-  const canShowResults = canConfirm && selected.length > 0;
+  /** Goes up with each check, so the answers to a cancelled one are ignored. */
+  const run = useRef(0);
 
   // The browser's Back button moves between steps instead of losing the idea.
   useEffect(() => {
@@ -43,17 +39,16 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
 
   useEffect(() => {
     const onPop = () => {
-      const target = (Object.keys(HASH) as Step[]).find((s) => HASH[s] === window.location.hash);
+      run.current++;
       moved.current = true;
-      const next = target === "results" && !canShowResults ? "confirm" : target;
-      if (!canConfirm || next !== target) {
-        window.history.replaceState(null, "", window.location.pathname + (canConfirm ? HASH.confirm : ""));
-      }
-      setStep(canConfirm ? next ?? "write" : "write");
+      // Old history entries may point at results that are gone.
+      const back = window.location.hash === RESULTS_HASH && result;
+      if (window.location.hash && !back) window.history.replaceState(null, "", window.location.pathname);
+      setStep(back ? "results" : "write");
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [canConfirm, canShowResults]);
+  }, [result]);
 
   // Each step starts at its heading, for screen readers as well as the eye.
   useEffect(() => {
@@ -65,73 +60,76 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
 
   function go(next: Step) {
     moved.current = true;
-    window.history.pushState(null, "", window.location.pathname + HASH[next]);
+    // The progress step isn't somewhere to go back to, so it stays out of the history.
+    if (next !== "checking") {
+      window.history.pushState(null, "", window.location.pathname + (next === "results" ? RESULTS_HASH : ""));
+    }
     setStep(next);
   }
 
-  async function submitIdea() {
-    // Keep the user's corrections if they come back without changing the text.
-    if (source?.kind !== "typed" || text !== source.text) {
-      setReading(true);
-      const { summary, ai } = await readSummary(text, lang, home.reader);
-      setReading(false);
-      setSummary(summary);
-      setSource({ kind: "typed", text, ai });
+  async function check(source: Source) {
+    // Nothing to do again when the text hasn't changed and every fund was assessed.
+    if (result?.source.text === source.text &&
+        funds.every(({ id, revision }) => result.assessments[id]?.revision === revision)) {
+      setResult({ ...result, source });
+      return go("results");
     }
-    go("confirm");
-  }
-
-  function checkDocument({ summary, ai }: Reading, shortened: boolean) {
-    // Keep the draft independent. Only the summary is needed after the check.
-    setSummary(summary);
-    setSource({ kind: "document", shortened, ai });
-    setSelected(funds.map((fund) => fund.id));
+    const id = ++run.current;
+    setProgress(START);
+    go("checking");
+    const checked = await runCheck(checkIdea(source.text, lang), source.text, funds, lang, home.reader, (steps) => {
+      if (id === run.current) setProgress(steps);
+    });
+    if (id !== run.current) return;
+    setResult({ ...checked, source });
     go("results");
   }
+
+  function cancel() {
+    run.current++;
+    moved.current = true;
+    setStep("write");
+  }
+
+  function edit() {
+    // A document's text can be edited too, unless that would replace a draft.
+    if (result?.source.document && !text) setText(result.source.text);
+    go("write");
+  }
+
+  const copy = { lang, checks: home.checks, themes: t.themes };
 
   return (
     <>
       <Header
-        dirty={!!text || !!source}
-        onHome={() => step === "write" ? window.scrollTo(0, 0) : go("write")}
+        dirty={!!text || !!result || step === "checking"}
+        onHome={() => step === "write" ? window.scrollTo(0, 0) : step === "checking" ? cancel() : go("write")}
         showFunds={step === "write"}
       />
       <main id="main" tabIndex={-1} ref={top}>
         {step === "write" && (
           <>
-            <Composer text={text} reading={reading} onChange={setText}
-              onSubmit={submitIdea} onDocument={checkDocument} />
+            <Composer text={text} onChange={setText}
+              onSubmit={() => check({ text, document: false, shortened: false })}
+              onDocument={(document, shortened) => check({ text: document, document: true, shortened })} />
             {children}
           </>
         )}
-        {step === "confirm" && (
-          <SummaryForm
-            text={source?.kind === "typed" ? source.text : undefined}
-            ai={source?.ai ?? false}
-            summary={summary}
-            onSummary={setSummary}
-            funds={funds}
-            selected={selected}
-            onSelected={setSelected}
-            onEdit={() => go("write")}
-            onSubmit={() => go("results")}
-          />
-        )}
-        {step === "results" && (
+        {step === "checking" && <Progress steps={progress} funds={funds} onCancel={cancel} />}
+        {step === "results" && result && (
           <Results
-            summary={summary}
-            shortened={source?.kind === "document" && source.shortened}
-            // Typed ideas showed this on the summary step, where people could act on it.
-            keyWordsOnly={source?.kind === "document" && !source.ai}
-            results={funds.filter(f => selected.includes(f.id)).map(f =>
-              checkFund(summary, f, { lang, checks: home.checks, themes: t.themes }),
-            )}
-            onEditSummary={() => go("confirm")}
+            summary={result.summary}
+            shortened={result.source.shortened}
+            results={funds.map((fund) => {
+              const assessment = result.assessments[fund.id];
+              return assessment?.revision === fund.revision
+                ? assessedFund(result.summary, assessment, fund, copy)
+                : checkFund(result.basic ?? result.summary, fund, copy);
+            })}
+            onEdit={edit}
             onRestart={() => {
               setText("");
-              setSource(null);
-              setSummary(EMPTY);
-              setSelected(funds.map((fund) => fund.id));
+              setResult(null);
               go("write");
             }}
           />

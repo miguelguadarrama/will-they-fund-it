@@ -6,20 +6,27 @@ A free web app where people describe a climate, food or water idea in their own 
 
 ## Try it in a minute
 
-Choose **Hardier crops, Nepal**, click **Check my idea** and confirm climate, food, Nepal and NGO. Check all six funds. Compare the national route for GEF Small Grants with the partner route for the Adaptation Fund. Open the sources. GAFSP's last call is closed, so it stays out of the suggested alternatives.
+Choose **Hardier crops, Nepal** and click **Check my idea**. Watch it read the idea and compare it with all six funds. Compare the national route for GEF Small Grants with the partner route for the Adaptation Fund. Open the sources. GAFSP's last call is closed, so it stays out of the suggested alternatives.
 
-Now choose **Start again** and try **Youth theatre, Peru**. Leave the themes empty. The checker explains why none of the six fit. It won't suggest a climate claim to get around the rules.
+Now choose **Start again** and try **Youth theatre, Peru**. The checker explains why none of the six fit. It won't suggest a climate claim to get around the rules.
 
-The [four sample ideas](lib/i18n/en.json) and [expected results](tests/samples.test.ts) cover these cases, school rainwater tanks in Kenya and mangrove restoration in Fiji. These are examples, not evidence of funding success.
+The [four sample ideas](lib/i18n/en.json) and [expected keyword results](tests/samples.test.ts) cover these cases, school rainwater tanks in Kenya and mangrove restoration in Fiji. These are examples, not evidence of funding success.
 
 ## How it works
 
-- **Type an idea** and an AI model summarises it. Confirm the theme, country, organisation and who benefits. Choose which funds to check.
-- **Upload a document** by choosing a file, accepting the terms and selecting “Check document”. Results for all funds appear directly. Use “Change details” to correct the summary or choose different funds.
+- **Type an idea**, or **upload a document**. Both go straight to the check.
+- **Follow the progress.** The page shows when the idea has been read and ticks off each fund as its answer arrives.
+- **Read the results.** Use “Edit your idea” to change the text and check again.
 
 The overview lists direct fits first, followed by partner fits, uncertain matches, closed calls and non-matches. Select a fund to jump to its details. Direct and partner fits start expanded. Each result explains who can apply, what is met, unclear or missing, and links to the sources.
 
-The model extracts four details. [Fixed rules](lib/check.ts) compare the themes, location and applicant type against each fund independently. The beneficiary description is for review. It has no effect on eligibility. A possible match still needs a check against the current call and local requirements. A delivery partnership with WFP means helping deliver its programme.
+The AI model judges the full text against what each fund publishes. The check has three steps.
+
+1. **One reading of the idea.** It notes the problem, its cause, the planned work and whether the text links them to climate. Every fund is judged on the same reading.
+2. **One comparison for each fund.** The model gets the full text, that reading, and the fund's rules and guidance. For the fund's purpose and each criterion it gives a finding, a reason and, where available, a quote from the applicant's text.
+3. **Checks in code.** [The app](lib/check.ts) looks up the country and applicant type in the fund's rules. It [checks each quote](lib/ai-assessment.ts) against the original text. A “met” without a genuine quote becomes “unclear”. The overall result is worked out from the findings, using the same eligibility rules as the basic check.
+
+The AI can still misjudge an idea, and results can vary between checks. Each result shows its reasons, quotes and sources so people can judge for themselves. African Water Facility and World Food Programme have less published detail to compare against, because we couldn't open all their pages. A possible match still needs a check against the current call and local requirements. A delivery partnership with WFP means helping deliver its programme.
 
 The fund directory is a dated snapshot. It does not track calls live. A review note flags any source we could not verify directly.
 
@@ -31,7 +38,7 @@ The app follows your device’s appearance by default. Use the half-filled circl
 
 Use the globe in the header on either page. The original URLs `/` and `/add-fund` stay in English. Arabic (`/ar`), Simplified Chinese (`/zh`), French (`/fr`), Russian (`/ru`) and Spanish (`/es`) each have a matching fund form, for example `/es/add-fund`. Bookmark the URL to return in that language. Switching opens a fresh page and warns before discarding entries. Drafts stay in memory.
 
-Next.js pre-renders each language with its own document language, direction and metadata. The server loads [typed dictionaries](lib/i18n/server.ts) and passes only the current page’s messages to interactive components. No locale redirects, cookies or translation requests are needed. The browser uses `Intl` for country labels, lists, dates and numbers. The model is asked for the beneficiary text in the selected language. Country values, organization codes and eligibility rules stay the same across languages.
+Next.js pre-renders each language with its own document language, direction and metadata. The server loads [typed dictionaries](lib/i18n/server.ts) and passes only the current page’s messages to interactive components. No locale redirects, cookies or translation requests are needed. The browser uses `Intl` for country labels, lists, dates and numbers. The model is asked to write its reasons in the selected language. Country values, organization codes and eligibility rules stay the same across languages.
 
 To add a language, register its code and native name in [the language list](lib/i18n/index.ts) and its import in [the server loader](lib/i18n/server.ts). Copy [the English dictionary](lib/i18n/en.json), translate the text and adapt the local reader patterns. Preserve placeholders, the asterisks around emphasized phrases and the order of the examples. Add the corresponding entries to [the fund translations](lib/i18n/funds.json). Run the tests below.
 
@@ -44,14 +51,14 @@ To add a language, register its code and native name in [the language list](lib/
 - If the database is down, the list comes back empty or a fund is incomplete, the refresh fails and the last good page stays up. The same problem during a deploy fails the build.
 - It uses a tagged `fetch`, not the newer `use cache`. On Amplify, `use cache` would keep a second copy in each server's memory, where Amplify's `cache revalidate` command can't clear it.
 
-**The AI has a daily limit and a stand-in.** Amazon Nova 2 Lite on Amazon Bedrock reads each idea, including ideas that aren't in English.
+**The AI has a daily limit and a stand-in.** Amazon Nova 2 Lite on Amazon Bedrock checks each idea, including ideas that aren't in English. A check of six funds makes seven calls and costs about two US cents.
 
-- A single atomic database statement reserves a slot before inference. Each backend allows 200 attempts per UTC day, shared by all visitors. A failed attempt still uses a slot. Each request is limited to 6,000 input characters plus instructions, 250 output tokens and one SDK attempt. Preview and production have separate counters.
-- The server sets a 15-second abort signal. If the quota check fails, the model is unavailable or the answer is incomplete, the page flags the fallback and uses keywords for the selected language in the browser. Users can correct every field.
-- The model's reply is checked before use. Only themes, countries and organisation types the app knows get through.
+- A single atomic database statement reserves a slot before inference. Each backend allows 1,400 calls per UTC day, about 200 full checks, shared by all visitors. A failed call still uses a slot. Each call is limited to 6,000 characters of the idea plus instructions and fund rules, a fixed output limit and one SDK attempt. Preview and production have separate counters.
+- The server sets a 15-second abort signal for each call. If the quota check fails, the model is unavailable or an answer is incomplete, the page gives a basic keyword check in the browser and labels it. If only one fund's answer fails, only that fund gets the basic check.
+- The model fills in a structured form, and the reply is checked before use. Only themes, countries, organisation types and findings the app knows get through.
 - Application logs record outcomes and token counts without proposal text or model replies. Before using real proposals, check your AWS account’s model invocation logging and retention settings.
 
-**Documents are opened in the browser.** The checker sends up to the first 6,000 characters of a PDF, Word, text or Markdown file to the AI model and keeps only the summary in page memory. The original stays on the device, and any typed draft stays separate. The PDF reader (about 550 KB compressed) loads only when someone checks a PDF and runs in a worker so the page stays responsive.
+**Documents are opened in the browser.** The checker sends up to the first 6,000 characters of a PDF, Word, text or Markdown file to the AI model. That text stays in page memory so people can edit it, and is never saved. The original file stays on the device. The PDF reader (about 550 KB compressed) loads only when someone checks a PDF and runs in a worker so the page stays responsive.
 
 **Database access follows the task.** The publishable key can read only listed funds through row level security. Public server actions validate each request. Two [server-only operations](lib/backend-writes.ts) sign the quota claim and fund submission with AWS SigV4. They use the Amplify environment role when deployed and the SDK's local credentials with Docker. The service role bypasses row level security, so these operations use fixed table and function names and never accept arbitrary columns.
 
@@ -93,16 +100,23 @@ and checks for horizontal scrolling at narrow widths and with enlarged, spaced t
 It blocks the AI request and uses an incomplete fund form to exercise validation without saving a listing.
 Also try the flow with a screen reader to check how the prompts, errors and results sound.
 
-With the Docker stack running, use a second terminal for integration checks and a production build. The local tests check public reads, private access restrictions and the 200th and 201st quota attempts in a rolled-back transaction. They never call Bedrock.
+With the Docker stack running, use a second terminal for integration checks and a production build. The local tests check public reads, private access restrictions and the daily limit in a rolled-back transaction. They never call Bedrock.
 
 ```bash
 pnpm test:amplify
 aws amplifygen3 local db lint --level error --fail-on error
 
 # Next.js needs the local backend settings at build time.
+# The build clears the fetch cache so newly applied fund rules are included.
 export AMPLIFY_BACKEND_URL="$(aws amplifygen3 local status --query data.endpoint --output text)"
 export AMPLIFY_BACKEND_PUBLISHABLE_KEY="$(aws amplifygen3 local status --query data.publishable_key --output text)"
 pnpm build
+```
+
+To test the AI's judgement, run the live cases with the Docker stack running and an AWS sign-in. They call Bedrock and are billed. `RUNS=3` repeats each fictional idea to show how steady the answers are. With six funds and nine cases this makes up to 189 billed calls. Each attempt uses one slot from the local daily quota. The test reports failures without printing proposals or model replies.
+
+```bash
+RUNS=3 pnpm test:ai
 ```
 
 ## Add or update a fund
@@ -116,6 +130,8 @@ Each fund is one row in the `funds` table. Keep the published name and links as 
 To refresh a published correction early, use `aws amplifygen3 cache revalidate --tag funds --env preview` for the preview environment.
 
 - Every rule needs a link to the published page it came from.
+- Add `guidance` to a theme or criterion to tell the AI what the fund looks for. Paraphrase a page you have read and link to it.
+- Set `themes.otherPurposes` to `true` if a fund also supports aims outside the three directory themes. Otherwise a fund whose only main theme is climate requires a climate link.
 - Update `last_checked` whenever you check the sources again.
 - Use `review_note` for anything you couldn't confirm. The app shows it with the result.
 - A new fund stays hidden until `listed` is `true`.
@@ -141,12 +157,14 @@ To list a fund, read the rules it links to, add it to the `funds` table, then se
 | `lib/fund-pack.ts` | Refuses a fund with a missing rule or source |
 | `lib/read-document.ts` | Gets the text out of an uploaded document |
 | `app/actions.ts` | Calls the AI model on the server, within the daily limit |
-| `lib/ai-summary.ts` | The AI's instructions, and the checks on its reply |
+| `lib/ai-summary.ts` | The shared reading of the idea |
+| `lib/ai-assessment.ts` | Compares the full text with each fund, checks the quotes and works out the result |
+| `lib/run-check.ts` | Runs a check from the browser and reports its progress |
 | `lib/read-idea.ts` | The key-word reader used when the AI isn't available |
-| `lib/check.ts` | Checks a summary against one fund |
+| `lib/check.ts` | Builds each fund's result, including the basic check without AI |
 | `lib/submission.ts` | Checks the details a fund sends |
 | `app/add-fund/` | The form for funds, and the action that saves it |
-| `components/` | The three steps (composer, summary, results) and the fund form |
+| `components/` | The three steps (composer, progress, results) and the fund form |
 | `amplify.jsonc` | AWS Amplify Gen 3 build and backend settings |
 
 ## Deploy on AWS Amplify

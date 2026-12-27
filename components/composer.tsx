@@ -5,7 +5,6 @@ import { useHome, useLanguage } from "./language";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { MAX_IDEA_LENGTH } from "@/lib/read-document";
 import { readIdea } from "@/lib/read-idea";
-import type { Reading } from "@/lib/read-summary";
 import { Emphasis } from "./emphasis";
 import { Icon } from "./icon";
 import { PrivacyNotice } from "./privacy-notice";
@@ -19,16 +18,14 @@ const sampleIcons = ["water", "food", "climate", "theatre"] as const;
 
 export function Composer({
   text,
-  reading,
   onChange,
   onSubmit,
   onDocument,
 }: {
   text: string;
-  reading: boolean;
   onChange: (text: string) => void;
   onSubmit: () => void;
-  onDocument: (reading: Reading, shortened: boolean) => void;
+  onDocument: (text: string, shortened: boolean) => void;
 }) {
   const { lang } = useLanguage();
   const t = useHome();
@@ -53,7 +50,6 @@ export function Composer({
   }
 
   function submit() {
-    if (reading) return;
     if (text.trim().length < MIN_IDEA_LENGTH) {
       setTooShort(true);
       field.current?.focus();
@@ -102,7 +98,6 @@ export function Composer({
               rows={3}
               required
               minLength={MIN_IDEA_LENGTH}
-              readOnly={reading}
               maxLength={MAX_IDEA_LENGTH}
               aria-invalid={tooShort}
               aria-describedby={tooShort ? "idea-error idea-prompts" : "idea-length idea-prompts"}
@@ -130,10 +125,9 @@ export function Composer({
               ))}
             </ul>
             <div className="composer-actions">
-              <Upload disabled={reading} onDocument={onDocument} />
-              <button type="submit" form="idea-form" className="btn" aria-disabled={reading} aria-live="polite"
-                aria-describedby="idea-privacy">
-                {reading ? t.reading : <>{t.check} <Icon name="right" /></>}
+              <Upload onDocument={onDocument} />
+              <button type="submit" form="idea-form" className="btn" aria-describedby="idea-privacy">
+                {t.check} <Icon name="right" />
               </button>
             </div>
           </div>
@@ -149,7 +143,6 @@ export function Composer({
                 key={sample.label}
                 aria-label={sample.label}
                 type="button"
-                disabled={reading}
                 onClick={() => {
                   edit(sample.text);
                   field.current?.focus();

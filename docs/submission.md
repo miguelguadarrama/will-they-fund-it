@@ -16,7 +16,7 @@ I built **Will They Fund It?** for the **Social Good** category of the AWS Ampli
 
 ## What I wanted people to take away
 
-You can describe your idea in your own words or upload a draft you’ve already written. The app summarizes what you want to do, where you’ll do it, who would benefit and what kind of organization you represent. You can correct those details and see how your idea fits each fund’s priorities.
+You can describe your idea in your own words or upload a draft you’ve already written. The app compares your full text with what each fund says it looks for, and shows its progress along the way. You can then edit your idea and check it again.
 
 I started with six international funds and programs. Over time, I hope to expand the directory so more communities can discover opportunities that fit their needs.
 
@@ -24,19 +24,19 @@ As I worked through each fund’s investment criteria, something clicked for me.
 
 That distinction shaped how I designed the results. If a fund requires an accredited partner to submit a proposal, I wanted people to know that early enough to start a conversation with a potential partner. I also wanted them to understand when they could approach a fund directly, when a call had closed and when they needed more information.
 
-Each result explains which criteria the idea appears to meet and what remains unclear. It also links to the published guidance so you can check the details for yourself. The directory reflects the information available when each entry was last reviewed. Calls and local requirements can change.
+Each result explains which criteria the idea appears to meet, quotes the parts of your text that support it and shows what remains unclear. It also links to the published guidance so you can check the details for yourself. The directory reflects the information available when each entry was last reviewed. Calls and local requirements can change.
 
 I built this independently. The app offers an initial check, and each fund makes its own eligibility and funding decisions.
 
 ## How I built it
 
-I wanted people to be able to describe their work in the language they use every day. Amazon Nova 2 Lite on Amazon Bedrock turns that description into an editable summary. I tested the live app with ideas written in English and Spanish.
+I wanted people to be able to describe their work in the language they use every day. Amazon Nova 2 Lite on Amazon Bedrock reads the whole description and compares it with each fund’s published criteria. I tested it with ideas written in English, Spanish and Arabic.
 
 The checker and fund directory are available in Arabic, Chinese, English, French, Russian and Spanish. Next.js builds each language version ahead of time, so reading the site in another language requires no extra AI calls.
 
-I also wanted to be able to explain every result. Once the summary is ready, [a set of rules](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/lib/check.ts) compares the project’s themes, country and applicant type with each fund’s criteria. That means I can trace a result back to the rule behind it and update the rule when the guidance changes.
+I also wanted to be able to explain every result. The model has to give a reason for each finding, and [the app checks](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/lib/ai-assessment.ts) that any quote it uses really appears in your text. The country and applicant type are checked against the fund’s own rules. That means I can trace a result back to the evidence behind it and update the guidance when a fund changes it.
 
-I built the app with Next.js and TypeScript and deployed it on AWS Amplify Gen 3. The Amplify skill in the Agent Toolkit for AWS helped me [review how the app handles database access](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/docs/amplify.md). I kept published fund listings open for anyone to read and moved the work of recording new listing requests and tracking daily AI usage to the server.
+I built the [open-source app](https://github.com/miguelguadarrama/will-they-fund-it) with Next.js and TypeScript and deployed it on AWS Amplify Gen 3. The Amplify skill in the Agent Toolkit for AWS helped me [review how the app handles database access](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/docs/amplify.md). I kept published fund listings open for anyone to read and moved the work of recording new listing requests and tracking daily AI usage to the server.
 
 ## A tip for other builders
 
@@ -44,9 +44,9 @@ If you’re building a tool that recommends something, test what happens when no
 
 ## What it costs to run
 
-[Amplify Basic](https://aws.amazon.com/amplify/pricing/) covers hosting and the database for $0 a month within its allowances. Amazon Bedrock is billed separately. At [AWS’s published Nova 2 Lite rates](https://aws.amazon.com/blogs/big-data/build-rag-ready-indexes-from-amazon-s3-with-amazon-opensearch-intelligent-ingestion/), I estimate that 1,000 summaries would cost about **$0.55** in model usage, assuming an average of 1,000 input tokens and 100 output tokens per request.
+[Amplify Basic](https://aws.amazon.com/amplify/pricing/) covers hosting and the database for $0 a month within its allowances. The AI model is billed separately. For a few hundred checks a month, I estimate a total of roughly **$5 to $10 a month**.
 
-To keep the app free for visitors, I limit AI requests to 200 attempts a day per environment. If the limit is reached or the model is unavailable, the browser uses keywords in the selected language to suggest a summary. People can still edit the details and finish their check.
+A daily limit on AI requests keeps the cost under control. If the limit is reached or the model is unavailable, people still get a basic check based on keywords.
 
 ## What comes next
 
@@ -57,7 +57,5 @@ My next step would be to speak directly with the funds and programs listed in th
 In the next version, I’d like that same result to show which organizations meet the fund’s requirements, where they work, what kinds of projects they support and how to contact them.
 
 My hope is that someone can start with a few sentences about their idea and leave knowing which fund to explore and who to reach out to first.
-
-[Try Will They Fund It?](https://willthey.fund) · [Explore the code on GitHub](https://github.com/miguelguadarrama/will-they-fund-it) · [Watch the demo](REPLACE_WITH_PUBLIC_DEMO_URL)
 
 #social-good
