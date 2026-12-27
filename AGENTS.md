@@ -28,6 +28,8 @@ Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before submitting changes. The
 | Database or fund data | `pnpm test:amplify` with the local backend running |
 | Dependencies or build settings | `pnpm build` with the local backend URL and publishable key exported |
 
+Merging doesn't deploy. Production deploys only when a GitHub release is published, so leave publishing one to the maintainer unless they ask. See [Release a new version](README.md#release-a-new-version).
+
 Use a pull request for changes to `main`. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for commit and PR titles, and report any checks you couldn’t run.
 
 <!-- BEGIN:nextjs-agent-rules -->

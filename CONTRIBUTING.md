@@ -59,7 +59,7 @@ GitHub runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on every pull request,
 
 The maintainer reviews every outside pull request and may ask for changes. Push further commits to the same branch and the pull request updates itself. Every review comment has to be resolved before merging.
 
-Only the maintainer can merge, usually as a single commit. The maintainer's own pull requests merge automatically once the checks pass. The live site is deployed separately, so your change may not appear there straight away.
+Only the maintainer can merge, usually as a single commit. The maintainer's own pull requests merge automatically once the checks pass. Your change reaches the live site with the next [release](README.md#release-a-new-version), so it may not appear there straight away.
 
 ## Changing funds or translations
 
