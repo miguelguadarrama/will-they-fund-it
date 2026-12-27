@@ -123,6 +123,10 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await audit("instructions");
   await page.getByRole("dialog").getByRole("button", { name: "Privacy & terms" }).press("Enter");
   await audit("privacy");
+  // The policy opens in a new tab, so the draft isn't lost.
+  const policy = page.getByRole("link", { name: "Read the full privacy policy (opens in a new tab)" });
+  assert.equal(await policy.getAttribute("href"), "/privacy");
+  assert.equal(await policy.getAttribute("target"), "_blank");
   await page.keyboard.press("Escape");
   await focused("dialog[open] .link");
   await page.keyboard.press("Escape");
@@ -237,6 +241,10 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await focused("#name[aria-invalid=true]");
   await audit("fund form errors");
 
+  await page.goto("/privacy");
+  await audit("privacy page");
+  assert.equal(await page.locator('main a[href^="mailto:"], footer a[href^="mailto:"]').count(), 2);
+
   await page.goto("/");
   await button("Language").press("Enter");
   await audit("language dialog");
@@ -264,7 +272,7 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     assert.ok(await page.getByRole("list", { name: t.home.result.ranking }).isVisible());
     await button(t.home.result.restart).press("Enter");
     await page.getByRole("link", { name: t.common.add }).press("Enter");
-    await page.waitForURL(pathFor(lang, true));
+    await page.waitForURL(pathFor(lang, "add-fund"));
     await button(t.form.submit).press("Enter");
     await focused("#name[aria-invalid=true]");
     assert.equal(await page.locator("#name-error").textContent(), t.form.error.name);
@@ -274,6 +282,11 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     await page.keyboard.press("Escape");
     await page.locator(".brand").press("Enter");
     await page.waitForURL(pathFor(lang));
+    await page.goto(pathFor(lang, "privacy"));
+    assert.equal(await page.locator("h1").textContent(), t.common.terms);
+    await audit(lang + " privacy page");
+    await button(t.common.language).press("Enter");
+    assert.equal(await menu.locator('[hreflang="en"]').getAttribute("href"), "/privacy");
   }
   assert.equal((await page.goto("/unknown-language"))?.status(), 404);
 });

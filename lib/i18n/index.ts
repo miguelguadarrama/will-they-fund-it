@@ -6,9 +6,11 @@ export const languages = {
 export type Locale = keyof typeof languages;
 export type Messages = typeof en;
 export const isLocale = (lang: string): lang is Locale => Object.hasOwn(languages, lang);
-export function pathFor(lang: Locale, form = false) {
+/** Pages other than the home page. */
+export type Page = "add-fund" | "privacy";
+export function pathFor(lang: Locale, page?: Page) {
   const prefix = lang === "en" ? "" : "/" + lang;
-  return form ? prefix + "/add-fund" : prefix || "/";
+  return page ? `${prefix}/${page}` : prefix || "/";
 }
 
 export function format(template: string, values: Record<string, string>) {

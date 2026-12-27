@@ -21,14 +21,14 @@
     "privacy": "We send the text of your idea to an AI model. We don’t save your idea or file.",
     "terms": "Privacy & terms",
     "policy": "Privacy policy",
+    "full": "Read the full privacy policy",
+    "tab": "(opens in a new tab)",
     "document": "We extract the text and discard our copy of the file. Your original stays on your device.",
     "ai": "The AI model runs on Amazon Bedrock and compares your text with each fund’s published rules. AWS may process the text in another country.",
     "sensitive": "Remove sensitive details before you submit.",
     "use": "Terms of use",
     "termsBody": "This app gives you an initial check. Each fund decides who qualifies. Review the fund’s published rules before you apply.",
-    "adding": "Adding a fund",
-    "store": "If you submit a fund for review, we store the listing and your contact details so we can review it and follow up. Your contact details stay private.",
-    "footer": "Independent and free. Not connected to or endorsed by any fund. Every rule links to the published page it came from.",
+    "footer": "Independent and free. Not connected to or endorsed by any fund.",
     "top": "Back to top",
     "add": "Add your fund",
     "themes": {
@@ -140,7 +140,6 @@
       "questions": "Questions a reviewer might ask",
       "wrote": "You wrote:",
       "site": "Fund website",
-      "tab": "(opens in a new tab)",
       "date": "Sources checked {date}",
       "back": "Back to overview",
       "source": "Source"
@@ -304,5 +303,18 @@
       "authority": "Only someone who can speak for the fund can add it.",
       "limit": "Use at most {max} characters."
     }
+  },
+  "privacy": {
+    "description": "How Will They Fund It? handles your idea, your contact details and visitor statistics.",
+    "idea": "Your idea or document",
+    "adding": "Adding a fund",
+    "store": "If you submit a fund for review, we store the listing and your contact details so we can review it and follow up. Your contact details stay private.",
+    "statistics": "Visitor statistics",
+    "analytics": "We use Cloudflare Web Analytics to count visits and measure page speed. It receives the page address, the site you came from and basic details about your browser and device. It doesn’t use cookies, and we don’t send it your idea or file.",
+    "cookies": "Cookies and logs",
+    "cookie": "Our hosting service, AWS Amplify, sets one cookie that lasts up to 24 hours. It keeps the page working if we update the app while you’re using it. If you choose a light or dark appearance, your browser remembers it.",
+    "logs": "AWS Amplify also records a sample of requests, including the IP address, page address and browser type. We use these logs to fix problems. They’re deleted after 7 days.",
+    "contact": "Contact",
+    "questions": "Email us with any questions about privacy or the details you’ve sent us:"
   }
 }

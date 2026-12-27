@@ -36,7 +36,7 @@ Funds can ask to be added at `/add-fund`. Nothing is listed until a person has r
 
 The app follows your device’s appearance by default. Use the half-filled circle beside the globe to choose **Light**, **[Dark](docs/dark-theme.png)** or **System**. The browser remembers your choice. Switching themes keeps your draft intact.
 
-Use the globe in the header on either page. The original URLs `/` and `/add-fund` stay in English. Arabic (`/ar`), Simplified Chinese (`/zh`), French (`/fr`), Russian (`/ru`) and Spanish (`/es`) each have a matching fund form, for example `/es/add-fund`. Bookmark the URL to return in that language. Switching opens a fresh page and warns before discarding entries. Drafts stay in memory.
+Use the globe in the header on any page. The original URLs `/`, `/add-fund` and `/privacy` stay in English. Arabic (`/ar`), Simplified Chinese (`/zh`), French (`/fr`), Russian (`/ru`) and Spanish (`/es`) each have matching pages, for example `/es/add-fund`. Bookmark the URL to return in that language. Switching opens a fresh page and warns before discarding entries. Drafts stay in memory.
 
 Next.js pre-renders each language with its own document language, direction and metadata. The server loads [typed dictionaries](lib/i18n/server.ts) and passes only the current page’s messages to interactive components. No locale redirects, cookies or translation requests are needed. The browser uses `Intl` for country labels, lists, dates and numbers. The model is asked to write its reasons in the selected language. Country values, organization codes and eligibility rules stay the same across languages.
 
@@ -191,6 +191,8 @@ The [Amplify integration](https://docs.aws.amazon.com/amplify/latest/userguide/i
 Open the URL printed by the CLI in a signed-out window. Check a sample, verify the server logs show token usage and confirm that the keyword fallback notice is absent. Try a PDF and check the source links. Once preview passes, connect the existing integration with `aws amplifygen3 integration connect --name fund_ai --env production` if using Bedrock, then run `aws amplifygen3 deploy --env production`.
 
 **Cost and availability.** Public environments can generate inference charges. Monitor each backend's `ai_calls` counter, model usage and Amplify Basic allowances during judging. The counter limits attempts, not dollars. A single visitor can use up the shared allowance. Bedrock is billed separately from Amplify.
+
+**Visitor statistics.** Production uses [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/), which is free and doesn’t use cookies. The script and its Content Security Policy entries are added only when `CLOUDFLARE_ANALYTICS_TOKEN` is set, so local, preview and copied apps aren’t counted. The token is visible in the page, so it isn’t a secret. If you change what is collected, update the [privacy page](app/_privacy.tsx) too. To count visits to your own copy, add your site in Cloudflare, run `aws amplifygen3 var set CLOUDFLARE_ANALYTICS_TOKEN <token> --env production` and deploy.
 
 ### Release a new version
 

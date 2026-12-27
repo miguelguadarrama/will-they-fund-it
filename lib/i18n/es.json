@@ -21,14 +21,14 @@
     "privacy": "Enviamos el texto de tu idea a un modelo de IA. No guardamos tu idea ni tu archivo.",
     "terms": "Privacidad y condiciones",
     "policy": "Política de privacidad",
+    "full": "Lee la política de privacidad completa",
+    "tab": "(se abre en otra pestaña)",
     "document": "Extraemos el texto y descartamos nuestra copia. El original permanece en tu dispositivo.",
     "ai": "El modelo de IA se ejecuta en Amazon Bedrock y compara tu texto con las reglas publicadas de cada fondo. AWS podría procesar el texto en otro país.",
     "sensitive": "Elimina los datos sensibles antes de enviar.",
     "use": "Condiciones de uso",
     "termsBody": "Esta evaluación es preliminar. Cada fondo decide quién cumple los requisitos. Consulta sus normas antes de presentar una solicitud.",
-    "adding": "Añadir un fondo",
-    "store": "Si propones un fondo, guardamos la información y tus datos de contacto para revisarla y comunicarnos contigo. Tus datos de contacto son privados.",
-    "footer": "Servicio gratuito e independiente, sin afiliación ni aval de ningún fondo. Cada regla enlaza a su fuente publicada.",
+    "footer": "Servicio gratuito e independiente, sin afiliación ni aval de ningún fondo.",
     "top": "Volver arriba",
     "add": "Añade tu fondo",
     "themes": {
@@ -140,7 +140,6 @@
       "questions": "Preguntas que podría hacer un evaluador",
       "wrote": "Escribiste:",
       "site": "Sitio web del fondo",
-      "tab": "(se abre en otra pestaña)",
       "date": "Fuentes revisadas el {date}",
       "back": "Volver al resumen",
       "source": "Fuente"
@@ -304,5 +303,18 @@
       "authority": "Solo un representante del fondo puede añadirlo.",
       "limit": "Usa como máximo {max} caracteres."
     }
+  },
+  "privacy": {
+    "description": "Cómo trata Will They Fund It? tu idea, tus datos de contacto y las estadísticas de visitas.",
+    "idea": "Tu idea o documento",
+    "adding": "Añadir un fondo",
+    "store": "Si propones un fondo, guardamos la información y tus datos de contacto para revisarla y comunicarnos contigo. Tus datos de contacto son privados.",
+    "statistics": "Estadísticas de visitas",
+    "analytics": "Usamos Cloudflare Web Analytics para contar las visitas y medir la velocidad de las páginas. Recibe la dirección de la página, el sitio desde el que llegas y datos básicos de tu navegador y dispositivo. No utiliza cookies y no le enviamos tu idea ni tu archivo.",
+    "cookies": "Cookies y registros",
+    "cookie": "Nuestro servicio de alojamiento, AWS Amplify, instala una cookie que dura hasta 24 horas. Permite que la página siga funcionando si actualizamos la aplicación mientras la usas. Si eliges el modo claro u oscuro, tu navegador lo recuerda.",
+    "logs": "AWS Amplify también registra una muestra de las solicitudes, con la dirección IP, la dirección de la página y el tipo de navegador. Usamos estos registros para resolver problemas. Se eliminan a los 7 días.",
+    "contact": "Contacto",
+    "questions": "Escríbenos si tienes preguntas sobre la privacidad o los datos que nos has enviado:"
   }
 }

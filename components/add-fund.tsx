@@ -15,7 +15,7 @@ export function AddFund({ lang, t }: { lang: Locale; t: Messages }) {
             {t.directory.help}
           </p>
         </div>
-        <Link href={pathFor(lang, true)} prefetch={false} className="btn max-w-full">
+        <Link href={pathFor(lang, "add-fund")} prefetch={false} className="btn max-w-full">
           {t.common.add} <Icon name="right" />
         </Link>
       </div>
