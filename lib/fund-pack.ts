@@ -1,4 +1,5 @@
-import { isOrg, THEMES, type FundPack } from "./types.ts";
+import { createHash } from "node:crypto";
+import { isOrg, THEMES, type FundPack, type Guidance } from "./types.ts";
 import { publicUrl } from "./submission.ts";
 
 /** A row of the `funds` table, as the Data API returns it. */
@@ -8,7 +9,7 @@ export type FundRow = {
   url: string;
   last_checked: string;
   review_note: string | null;
-  rules: Omit<FundPack, "id" | "name" | "url" | "lastChecked" | "reviewNote">;
+  rules: Omit<FundPack, "id" | "name" | "url" | "lastChecked" | "reviewNote" | "revision">;
 };
 
 /**
@@ -22,6 +23,8 @@ export function toFundPack({ id, name, url, last_checked, review_note, rules }: 
     name,
     url,
     lastChecked: last_checked,
+    // A cached translation and a new assessment must refer to the same rules, in the same order.
+    revision: createHash("sha256").update(JSON.stringify(rules)).digest("base64url"),
     reviewNote: review_note ?? undefined,
   };
 
@@ -33,13 +36,18 @@ export function toFundPack({ id, name, url, last_checked, review_note, rules }: 
   const isUrl = (value?: string) => typeof value === "string" && value.startsWith("https://") && publicUrl(value);
   const themeList = (items: unknown) => Array.isArray(items) && items.every((item) => THEMES.includes(item));
 
+  const guidance = (value: Guidance | undefined, what: string) =>
+    need(value === undefined || (text(value?.text) && isUrl(value?.source)), `${what}.guidance`);
+
   need(text(pack.name), "name");
   need(isUrl(pack.url), "url");
   const checked = new Date(pack.lastChecked);
   need(Number.isFinite(checked.getTime()) && checked.toISOString().slice(0, 10) === pack.lastChecked, "last_checked");
   need(pack.themes?.main?.length && themeList(pack.themes.main) && themeList(pack.themes.also), "themes");
+  need(pack.themes?.otherPurposes === undefined || typeof pack.themes.otherPurposes === "boolean", "themes.otherPurposes");
   need(text(pack.themes?.text) && text(pack.themes?.needs), "themes text and needs");
   need(isUrl(pack.themes?.source), "themes.source");
+  guidance(pack.themes?.guidance, "themes");
   need(["africa", "developing", "varies"].includes(pack.region?.scope), "region.scope");
   need(text(pack.region?.text), "region.text");
   need(isUrl(pack.region?.source), "region.source");
@@ -71,6 +79,7 @@ export function toFundPack({ id, name, url, last_checked, review_note, rules }: 
     pack.criteria.forEach((criterion, i) => {
       need(text(criterion?.text), `criteria[${i}].text`);
       need(isUrl(criterion?.source), `criteria[${i}].source`);
+      guidance(criterion?.guidance, `criteria[${i}]`);
     });
   }
 

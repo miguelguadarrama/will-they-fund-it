@@ -25,6 +25,9 @@ test("invalid nested rules cannot reach the results page", () => {
   const { rules } = row;
   const replace = (changes: object) => toFundPack({ ...row, rules: { ...rules, ...changes } });
   assert.throws(() => replace({ themes: { ...rules.themes, main: ["space"] } }), /themes/);
+  assert.throws(() => replace({ themes: { ...rules.themes, otherPurposes: "false" } }), /themes.otherPurposes/);
+  assert.throws(() => replace({ themes: { ...rules.themes, guidance: { text: "No source" } } }), /themes.guidance/);
+  assert.throws(() => replace({ criteria: [{ ...rules.criteria[0], guidance: { text: " ", source: row.url } }] }), /criteria\[0\].guidance/);
   assert.throws(() => replace({ criteria: [null] }), /criteria\[0\].text/);
   assert.throws(() => replace({ size: { text: " ", source: "https://" } }), /size.text, size.source/);
   assert.throws(() => replace({

@@ -4,7 +4,7 @@ import en from "../lib/i18n/en.json" with { type: "json" };
 import { checkFund as check } from "../lib/check.ts";
 import { COUNTRIES, DEVELOPING, findCountries } from "../lib/countries.ts";
 import { toFundPack, type FundRow } from "../lib/fund-pack.ts";
-import { climateHint, readIdea as read } from "../lib/read-idea.ts";
+import { readIdea as read } from "../lib/read-idea.ts";
 import rows from "./fixtures/funds.json" with { type: "json" };
 
 // The first six funds as they were on 27 December 2026, so changes to the live list don't affect these.
@@ -60,10 +60,8 @@ test("no fund fits: youth theatre in Peru", () => {
   assert.ok(funds.every((f) => checkFund(summary, f).outcome === "no-fit"));
 });
 
-test("a possible climate link is mentioned, never assumed", () => {
-  const text = "Our village wells run dry in every drought.";
-  assert.equal(climateHint(text, en.home.reader), "drought");
-  assert.ok(!readIdea(text).themes.includes("climate"));
+test("the key-word reader never assumes a climate link", () => {
+  assert.deepEqual(readIdea("Our village wells run dry in every drought.").themes, ["water"]);
 });
 
 test("similar country names are told apart", () => {

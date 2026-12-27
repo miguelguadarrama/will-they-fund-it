@@ -11,7 +11,6 @@ function compile(reader: Reader) {
     themes: THEMES.map(theme => ({ theme, pattern: pattern(reader.themes[theme]) })),
     orgs: Object.entries(reader.orgs).map(([org, source]) => ({ org: org as Org, pattern: pattern(source) })),
     groups: reader.groups.map(group => ({ label: group.label, pattern: pattern(group.pattern) })),
-    hint: pattern(reader.hint),
   };
 }
 
@@ -35,9 +34,4 @@ export function readIdea(text: string, lang: Locale, reader: Reader): Summary {
       .map(item => item.label)
       .join(lang === "zh" ? "、" : lang === "ar" ? "، " : ", "),
   };
-}
-
-/** A possible link to climate work is a prompt, never an assumed theme. */
-export function climateHint(text: string, reader: Reader): string | null {
-  return text.match(signals(reader).hint)?.[0].toLowerCase() ?? null;
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { format } from "@/lib/i18n";
 import { useHome, useLanguage } from "./language";
-import type { FundResult, Outcome, Summary } from "@/lib/types";
+import type { Assessment, FundPack, FundResult, Outcome, Summary } from "@/lib/types";
 import { countryNames } from "@/lib/countries";
 import { Emphasis } from "./emphasis";
 import { Icon } from "./icon";
@@ -64,19 +64,18 @@ function Preview({ result: { fund, checks, outcome } }: { result: FundResult }) 
 export function Results({
   summary,
   shortened,
-  keyWordsOnly,
   results,
-  onEditSummary,
+  onEdit,
   onRestart,
 }: {
   summary: Summary;
   shortened: boolean;
-  keyWordsOnly: boolean;
   results: FundResult[];
-  onEditSummary: () => void;
+  onEdit: () => void;
   onRestart: () => void;
 }) {
   // Preserve the directory's alphabetical order within each outcome.
+  const ai = results.some((result) => result.assessment);
   const ordered = [...results].sort((a, b) => OUTCOME[a.outcome].order - OUTCOME[b.outcome].order);
   const fits = ordered.filter((r) => r.outcome === "could-fit" || r.outcome === "with-partner");
   const [expanded, setExpanded] = useState<Map<string, "open" | "jump">>(() => new Map(fits.map((r) => [r.fund.id, "open"])));
@@ -108,7 +107,7 @@ export function Results({
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
         <p className="text-soft first-letter:uppercase">{details.join(" · ")}</p>
         <div className="flex flex-wrap gap-x-5 text-sm">
-          <button type="button" className="btn-quiet" onClick={onEditSummary}>{r.change}</button>
+          <button type="button" className="btn-quiet" onClick={onEdit}>{r.edit}</button>
           <button type="button" className="btn-quiet" onClick={onRestart}>{r.restart}</button>
         </div>
       </div>
@@ -117,11 +116,7 @@ export function Results({
           {r.short}
         </p>
       )}
-      {keyWordsOnly && (
-        <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">
-          {fallback} {r.correct}
-        </p>
-      )}
+      {!ai && <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">{fallback}</p>}
 
       <ol role="list" aria-label={r.ranking} className="fund-overview">
         {ordered.map((result, index) => (
@@ -137,17 +132,18 @@ export function Results({
                 <Icon name="down" className="size-4 text-accent motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5" />
               </span>
               <span className="mt-3 text-lg leading-snug font-semibold tracking-tight max-[38rem]:mt-2 max-[38rem]:text-[0.95rem]"><bdi lang="en">{result.fund.name}</bdi></span>
+              {ai && !result.assessment && <span className="mt-1 text-sm font-medium text-unclear">{r.basicLabel}</span>}
               <span className="mt-1 text-sm text-soft max-[38rem]:hidden"><Preview result={result} /></span>
             </button>
           </li>
         ))}
       </ol>
-      <p className="mt-4 text-sm text-soft">{r.label}</p>
+      <p className="mt-4 text-sm text-soft">{ai ? r.label : r.basicDisclaimer}</p>
 
       <h2 className="display mt-10 text-[2rem]">{r.details}</h2>
       <ol role="list" className="mt-5 space-y-4">
         {ordered.map((result) => (
-          <FundCard key={result.fund.id} result={result} fits={fits} state={expanded.get(result.fund.id)}
+          <FundCard key={result.fund.id} result={result} fits={fits} flag={ai && !result.assessment} state={expanded.get(result.fund.id)}
             onToggle={() => setOpen(result.fund.id, expanded.has(result.fund.id) ? "close" : "open")} />
         ))}
       </ol>
@@ -155,13 +151,16 @@ export function Results({
   );
 }
 
-function FundCard({ result, fits, state, onToggle }: {
+function FundCard({ result, fits, flag, state, onToggle }: {
   result: FundResult;
   fits: FundResult[];
+  /** The other funds were assessed, but this one wasn't. */
+  flag: boolean;
   state?: "open" | "jump";
   onToggle: () => void;
 }) {
   const { fund, outcome } = result;
+  const { result: r } = useHome();
   const open = !!state;
   return (
     <li className="rounded-2xl border border-line bg-card shadow-panel">
@@ -172,6 +171,7 @@ function FundCard({ result, fits, state, onToggle }: {
             <span className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
               <span className="text-xl leading-snug font-semibold tracking-tight"><bdi lang="en">{fund.name}</bdi></span>
               <OutcomeBadge outcome={outcome} />
+              {flag && <span className="text-sm font-medium text-unclear">{r.basicLabel}</span>}
             </span>
             <span className="fund-preview" aria-hidden={open}>
               <span className="overflow-hidden text-sm text-soft"><span className="block pt-2"><Preview result={result} /></span></span>
@@ -184,22 +184,24 @@ function FundCard({ result, fits, state, onToggle }: {
       </h3>
       <div id={`details-${fund.id}`} className="fund-body" data-state={state} inert={!open}>
         <div className="relative min-h-0 overflow-hidden">
-          <FundDetails result={result} fits={fits} />
+          <FundDetails result={result} fits={fits} flag={flag} />
         </div>
       </div>
     </li>
   );
 }
 
-function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] }) {
+function FundDetails({ result, fits, flag }: { result: FundResult; fits: FundResult[]; flag: boolean }) {
   const { lang } = useLanguage();
   const { route, result: r, status } = useHome();
-  const { fund, checks } = result;
+  const { fund, checks, assessment } = result;
   const date = new Date(fund.lastChecked).toLocaleDateString(lang === "en" ? "en-GB" : lang, {
     dateStyle: "long", timeZone: "UTC",
   });
   return (
-    <div className="px-5 pb-4 sm:px-7">
+    <div className="wrap-anywhere px-5 pb-4 sm:px-7">
+      {flag && <p className="mb-3 rounded-md bg-unclear-wash px-3 py-2 text-base">{r.basic}</p>}
+      {assessment && <p className="mb-4">{assessment.summary}</p>}
       <div className="rounded-xl bg-page px-4 py-3">
         <p className="font-medium">{route[result.route]}</p>
         <p className="mt-1 text-soft">
@@ -226,8 +228,10 @@ function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] 
               </span>
             </dt>
             <dd className="ps-6 sm:ps-0">
-              {check.text}{" "}
-              <Source href={check.source} label={`${check.label}, ${fund.name}`} />
+              {check.reason && <p className="mb-1">{check.unverified ? r.unverified : check.reason}</p>}
+              <Quote text={check.quote} />
+              <span className={check.reason ? "text-base text-soft" : undefined}>{check.text}</span>{" "}
+              <Source href={check.source} guidance={check.guidanceSource} label={`${check.label}, ${fund.name}`} />
               {check.needs && (
                 <p className="mt-1">
                   <span className="font-semibold">{r.needs} </span>
@@ -246,7 +250,7 @@ function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] 
             {new Intl.ListFormat(lang).format(fits.map((fit) => fit.fund.name))}
           </p>
         )
-      ) : (
+      ) : assessment ? null : (
         <details className="border-t border-line pt-3">
           <summary className="min-h-11 py-2 font-semibold text-accent">
             {format(r.criteria, { n: fund.criteria.length.toLocaleString(lang) })}
@@ -258,13 +262,14 @@ function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] 
               <li key={criterion.text} className="flex items-start gap-2">
                 <StatusIcon status="unclear" className="mt-1.5 size-4" />
                 <span>
-                  {criterion.text} <Source href={criterion.source} label={`${criterion.text}, ${fund.name}`} />
+                  {criterion.text} <Source href={criterion.source} guidance={criterion.guidance?.source} label={`${criterion.text}, ${fund.name}`} />
                 </span>
               </li>
             ))}
           </ul>
         </details>
       )}
+      {assessment && result.outcome !== "no-fit" && <Evidence assessment={assessment} fund={fund} />}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 border-t border-line pt-2 text-sm">
         <a href={fund.url} target="_blank" rel="noreferrer" className="btn-quiet gap-1">
           {r.site} <Icon name="external" className="size-4" />
@@ -279,11 +284,63 @@ function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] 
   );
 }
 
-function Source({ href, label }: { href: string; label: string }) {
-  const { result: r } = useHome();
+/** How the text measures up to each of the fund's further criteria, and what to think about next. */
+function Evidence({ assessment: { criteria, questions }, fund }: { assessment: Assessment; fund: FundPack }) {
+  const { result: r, status } = useHome();
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="link text-sm">
-      {r.source}<span className="sr-only">: {label} {r.tab}</span>
+    <>
+      <h4 className="border-t border-line pt-5 font-semibold">{r.evidence}</h4>
+      <ul role="list" className="mt-3 space-y-5">
+        {fund.criteria.map((criterion, i) => (
+          <li key={criterion.text} className="grid grid-cols-[auto_1fr] gap-x-2">
+            <StatusIcon status={criteria[i].status} className="mt-1.5 size-4" />
+            <div>
+              <p>
+                <span className="font-medium">{criterion.text}</span>{" "}
+                <span className="text-base text-soft">({status[criteria[i].status]})</span>{" "}
+                <Source href={criterion.source} guidance={criterion.guidance?.source} label={`${criterion.text}, ${fund.name}`} />
+              </p>
+              <p className="mt-1">{criteria[i].unverified ? r.unverified : criteria[i].reason}</p>
+              <Quote text={criteria[i].quote} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      {questions.length > 0 && (
+        <>
+          <h4 className="mt-5 border-t border-line pt-5 font-semibold">{r.questions}</h4>
+          <ul className="mt-2 list-disc space-y-1.5 ps-5 marker:text-accent">
+            {questions.map((question) => <li key={question}>{question}</li>)}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
+/** The applicant's own words, so they can see what a finding rests on. */
+function Quote({ text }: { text?: string }) {
+  const { result: r } = useHome();
+  if (!text) return null;
+  return (
+    <blockquote className="my-2 border-s-3 border-line ps-3 text-base text-soft">
+      <span className="sr-only">{r.wrote} </span>
+      <q dir="auto">{text}</q>
+    </blockquote>
+  );
+}
+
+function Source({ href, label, guidance }: { href: string; label: string; guidance?: string }) {
+  const { result: r } = useHome();
+  const link = (url: string, text: string) => (
+    <a href={url} target="_blank" rel="noreferrer" className="link text-sm">
+      {text}<span className="sr-only">: {label} {r.tab}</span>
     </a>
+  );
+  return (
+    <>
+      {link(href, r.source)}
+      {guidance && guidance !== href && <> · {link(guidance, r.guidance)}</>}
+    </>
   );
 }

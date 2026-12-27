@@ -5,13 +5,16 @@ This app helps small NGOs and community groups check whether a climate, food or 
 ## Working on the checker
 
 - **Routes and UI.** English uses `/` and `/add-fund`. The routes in `app/(english)/` and `app/[lang]/` share `app/_home.tsx`, `app/_add-fund.tsx` and `app/_layout.tsx`. Make shared changes there or in `components/`.
-- **Matching.** Bedrock summarises ideas through `app/actions.ts`. Keep the browser fallback in `lib/read-idea.ts` working. Only the fixed rules in `lib/check.ts` decide fit, using themes, country and organisation type. The beneficiary description is for review only.
-- **Privacy.** Parse uploads in the browser. Only send up to `MAX_IDEA_LENGTH` characters of extracted text to the reader. Never log proposal text or model replies. Use fictional ideas in tests.
+- **Matching.** The AI model judges the full text, not a summary of it. `lib/ai-summary.ts` reads the idea once, then `lib/ai-assessment.ts` compares the full text with each fund's published rules in a separate call. The model reports findings. Code looks up place and applicant type, checks that every quote is in the applicant's text and works out the result. Don't ask the model for an overall verdict, and never let an unquoted claim count as met.
+- **Fallback.** If a fund can't be checked by the model, `lib/read-idea.ts` and `lib/check.ts` give a basic keyword check, labelled as such. Keep it working.
+- **Progress.** `checkIdea` streams each part as it finishes. In the browser, wait for streamed parts with `settled` from `lib/settled.ts`. Calling `.catch()` on one returns undefined, which silently turns every result into the fallback.
+- **Privacy.** Parse uploads in the browser. Only send up to `MAX_IDEA_LENGTH` characters of extracted text to the model. Never log proposal text or model replies. Use fictional ideas in tests.
 - **Backend access.** The public key can read listed funds only. Validate inputs in server actions and keep quota claims and fund submissions in `lib/backend-writes.ts`. Reserve a slot before each Bedrock call and avoid automatic retries.
 
 ## Changing fund rules or translations
 
 - Add a new SQL migration in `migrations/` and leave applied migrations unchanged. Cite the fund’s published source for each rule, update `last_checked` when you verify it and record unresolved questions in `review_note`. See [Add or update a fund](README.md#add-or-update-a-fund).
+- Themes and criteria can carry `guidance`: a short paraphrase of what the fund says it looks for, with its source. The model judges against it, so write it only from a page you have read.
 - Keep the tagged `funds` fetch in `lib/funds.ts`. If the list is empty or a fund fails validation, let the refresh fail so the last good page stays available.
 - Update all six dictionaries in `lib/i18n/` when changing UI text. Preserve placeholders, emphasis markers and sample order. Fund guidance uses the exact English text as the key in `lib/i18n/funds.json`.
 - `tests/fixtures/funds.json` is a historical snapshot for `tests/samples.test.ts`. Verify fund data changes against the local database with `pnpm test:amplify`.
@@ -26,6 +29,7 @@ Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before submitting changes. The
 | --- | --- |
 | Pages, components, styles or translations | `pnpm test:a11y` with Chromium and `APP_URL` set to the running local app |
 | Database or fund data | `pnpm test:amplify` with the local backend running |
+| AI instructions, model or fund guidance | `RUNS=3 pnpm test:ai` with the local backend running. It calls Bedrock and is billed |
 | Dependencies or build settings | `pnpm build` with the local backend URL and publishable key exported |
 
 Merging doesn't deploy. Production deploys only when a GitHub release is published, so leave publishing one to the maintainer unless they ask. See [Release a new version](README.md#release-a-new-version).
