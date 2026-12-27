@@ -183,7 +183,7 @@ function FundCard({ result, fits, state, onToggle }: {
         </button>
       </h3>
       <div id={`details-${fund.id}`} className="fund-body" data-state={state} inert={!open}>
-        <div className="min-h-0 overflow-hidden">
+        <div className="relative min-h-0 overflow-hidden">
           <FundDetails result={result} fits={fits} />
         </div>
       </div>

@@ -167,6 +167,17 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await page.locator("summary").first().press("Enter");
   await audit("results with extra criteria");
 
+  for (const toggle of await toggles.all()) {
+    if (await toggle.getAttribute("aria-expanded") === "true") await toggle.press("Enter");
+  }
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const gap = await page.locator("footer").evaluate((footer) =>
+      document.documentElement.scrollHeight - (footer.getBoundingClientRect().bottom + window.scrollY));
+    assert.ok(Math.abs(gap) <= 1, `Collapsed results leave ${gap}px below the footer at ${width}px`);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+
   await page.goto("/add-fund");
   await audit("fund form");
   await page.locator("#theme-other").check();
