@@ -58,4 +58,6 @@ In the next version, I’d like that same result to show which organizations mee
 
 My hope is that someone can start with a few sentences about their idea and leave knowing which fund to explore and who to reach out to first.
 
+[Website](https://willthey.fund) | [Demo video](https://youtu.be/V0jTs4rEiBc) | [GitHub repo](https://github.com/miguelguadarrama/will-they-fund-it)
+
 #social-good
