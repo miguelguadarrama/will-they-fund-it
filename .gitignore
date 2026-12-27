@@ -48,5 +48,9 @@ next-env.d.ts
 /.amplify/
 .claude/settings.local.json
 
+# local agent skills (.claude/skills links to .agents/skills)
+/.agents/skills
+/.claude/skills
+
 .secrets/
 /amplify.local.json
