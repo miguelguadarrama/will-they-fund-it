@@ -1,15 +1,18 @@
 # Runs on every pull request. "Checks" is a required status check on main, so a
 # pull request can merge, by hand or by auto-merge, only after it passes.
+# deploy.yml runs the same checks before every deploy.
 #
 # Pull requests from forks run here too. Keep this workflow read-only and free
 # of secrets, and never switch it to pull_request_target.
 
 name: PR checks
 
-on: pull_request
+on:
+  pull_request:
+  workflow_call:
 
 concurrency:
-  group: pr-checks-${{ github.event.pull_request.number }}
+  group: pr-checks-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:

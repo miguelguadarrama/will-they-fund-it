@@ -1,0 +1,90 @@
+# Deploys to AWS Amplify. Merging to main deploys nothing by itself.
+#
+#   Run this workflow by hand on main  -> preview
+#   Publish a GitHub release (v1.2.3)  -> production
+#
+# Amplify runs the build, so migrations are applied before the home page is
+# prerendered from the database. Don't switch to `deploy --prebuilt`: it would
+# build with the old fund data.
+#
+# AWS access is short-lived, through GitHub's OIDC token. Each GitHub environment
+# has its own role, which can deploy only that Amplify environment. Preview
+# accepts only main and production only v* tags.
+
+name: Deploy
+
+on:
+  release:
+    # Drafts and pre-releases don't trigger this.
+    types: [released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/pr-checks.yml
+
+  deploy:
+    name: Deploy to ${{ github.event_name == 'release' && 'production' || 'preview' }}
+    needs: checks
+    runs-on: ubuntu-latest
+    # `deploy` waits up to 30 minutes for Amplify.
+    timeout-minutes: 40
+    environment:
+      name: ${{ github.event_name == 'release' && 'production' || 'preview' }}
+      url: ${{ vars.SITE_URL }}
+    concurrency:
+      group: deploy-${{ github.event_name == 'release' && 'production' || 'preview' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AMPLIFY_ENV: ${{ github.event_name == 'release' && 'production' || 'preview' }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      # Update on purpose, then try it on preview first.
+      AWS_CLI_VERSION: 2.44.8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the release tag
+        if: github.event_name == 'release'
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tags must look like v1.2.3."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::This release is not on main."
+            exit 1
+          fi
+
+      - name: Install the AWS CLI
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfo awscli.zip "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-${AWS_CLI_VERSION}.zip"
+          unzip -q awscli.zip
+          sudo ./aws/install --update
+          aws --version
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-2
+          mask-aws-account-id: true
+
+      - name: Deploy
+        run: aws amplifygen3 deploy --env "$AMPLIFY_ENV"
+
+      - name: Check that the site responds
+        run: |
+          for path in / /add-fund; do
+            curl -sSf --retry 6 --retry-delay 10 --retry-all-errors --max-time 20 \
+              -o /dev/null -w "%{http_code} ${path}\n" "${SITE_URL}${path}"
+          done

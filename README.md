@@ -111,7 +111,7 @@ Each fund is one row in the `funds` table. Keep the published name and links as 
 
 1. Run `aws amplifygen3 local migration create --description "add river fund"`.
 2. Insert or update the fund in the new migration. [The funds migration](migrations/20261227031707_create_funds_table.sql) has six examples. Leave applied migrations unchanged.
-3. Run `aws amplifygen3 local migration apply` and `pnpm test:amplify`. Check the example results, then deploy to preview. Deployment applies the migrations before rebuilding the page.
+3. Run `aws amplifygen3 local migration apply` and `pnpm test:amplify`. Check the example results. After the change is merged, [deploy it to preview, then release it](#release-a-new-version). Deployment applies the migrations before rebuilding the page.
 
 To refresh a published correction early, use `aws amplifygen3 cache revalidate --tag funds --env preview` for the preview environment.
 
@@ -173,6 +173,30 @@ The [Amplify integration](https://docs.aws.amazon.com/amplify/latest/userguide/i
 Open the URL printed by the CLI in a signed-out window. Check a sample, verify the server logs show token usage and confirm that the keyword fallback notice is absent. Try a PDF and check the source links. Once preview passes, connect the existing integration with `aws amplifygen3 integration connect --name fund_ai --env production` if using Bedrock, then run `aws amplifygen3 deploy --env production`.
 
 **Cost and availability.** Public environments can generate inference charges. Monitor each backend's `ai_calls` counter, model usage and Amplify Basic allowances during judging. The counter limits attempts, not dollars. A single visitor can use up the shared allowance. Bedrock is billed separately from Amplify.
+
+### Release a new version
+
+Merging to `main` doesn't deploy. The [deploy workflow](.github/workflows/deploy.yml) runs the pull request checks, then Amplify applies any new migrations and builds the app.
+
+1. **Deploy `main` to preview.** On GitHub, open **Actions > Deploy > Run workflow**, or run `gh workflow run deploy.yml --ref main`. Check the preview site, especially after a migration.
+2. **Publish a release.** Use a new tag on `main` in the form `v1.2.3`, for example `gh release create v1.2.3 --target main --generate-notes`. Publishing it deploys that commit to production. Drafts and pre-releases don't deploy.
+
+If a release breaks the site, run `aws amplifygen3 rollback --env production`. This brings back the previous build but doesn't undo migrations, so keep each migration compatible with the version already live. Before a risky one, save a copy outside the repository with `aws amplifygen3 db dump --env production --output-file <file>`. Release tags can't be moved or deleted. To fix a bad release, publish a new one.
+
+Builds share the Basic plan's monthly compute allowance with the live site, so deploy when there is something to check or release.
+
+<details>
+<summary>Set up the workflow for your own copy</summary>
+
+1. In AWS IAM, add the identity provider `token.actions.githubusercontent.com` with the audience `sts.amazonaws.com`.
+2. Create one role for each Amplify environment. Trust only that GitHub environment in the `sub` condition. `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` shows the prefix your repository uses, followed by `:environment:preview` or `:environment:production`.
+3. Allow `amplifygen3:CreateSourceUpload` on `*`, `GetApp` on the app, `CreateDeployment`, `GetEnvironment`, `ListAliases`, `ListBranches` and `ListDeploymentsForEnvironment` on the environment, and `GetDeployment`, `GetAlias` and `GetBranch` on the resources under it.
+4. In GitHub, create the environments `preview` (branch `main` only) and `production` (tags `v*` only). Give each the secret `AWS_DEPLOY_ROLE_ARN` and the variable `SITE_URL`.
+5. Change `aws-region` in the workflow if your app is in another Region.
+
+The roles have no database access, so `deploy` may warn that its security lint did not run. Run `aws amplifygen3 local db lint` before you merge a migration.
+
+</details>
 
 ## Independence
 
