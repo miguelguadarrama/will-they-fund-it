@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "./language";
-import { languages, pathFor, type Locale } from "@/lib/i18n";
+import { languages, pathFor, type Locale, type Page } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import mark from "@/app/icon.svg";
@@ -12,8 +12,10 @@ import { PrivacyNotice } from "./privacy-notice";
 import { Appearance } from "./appearance";
 import { scrollToSection } from "./scroll";
 
-/** Pages outside the checker leave out `onHome`, and the brand links to the home page. */
-export function Header({ onHome, showFunds = false, dirty = false }: { onHome?: () => void; showFunds?: boolean; dirty?: boolean }) {
+/** Pages outside the checker pass `page` and leave out `onHome`, so the brand links to the home page. */
+export function Header({ page, onHome, showFunds = false, dirty = false }: {
+  page?: Page; onHome?: () => void; showFunds?: boolean; dirty?: boolean;
+}) {
   const { lang, t } = useLanguage();
   function onSwitch(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -68,7 +70,7 @@ export function Header({ onHome, showFunds = false, dirty = false }: { onHome?: 
               <li key={code} lang={code} dir={code === "ar" ? "rtl" : "ltr"}>
                 {code === lang
                   ? <span aria-current="page" className="block py-3 font-semibold">{name} ✓</span>
-                  : <a className="link block py-3" hrefLang={code} href={pathFor(code as Locale, !onHome)}
+                  : <a className="link block py-3" hrefLang={code} href={pathFor(code as Locale, page)}
                       onClick={onSwitch}>{name}</a>}
               </li>
             ))}

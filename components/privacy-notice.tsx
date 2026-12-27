@@ -1,8 +1,10 @@
+import { pathFor } from "@/lib/i18n";
 import { useLanguage } from "./language";
 import { InfoDialog } from "./info-dialog";
 
+/** The essentials only. Everything else belongs on the privacy page. */
 export function PrivacyNotice() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   return (
     <>
       {t.privacy}{" "}
@@ -10,17 +12,16 @@ export function PrivacyNotice() {
         <div className="mt-6 text-soft">
           <h3 className="font-semibold text-ink">{t.policy}</h3>
           <p className="mt-1">
-            {t.document} {t.privacy}
+            {t.privacy} {t.sensitive}
           </p>
-          <p className="mt-3">{t.ai} {t.sensitive}</p>
           <h3 className="mt-5 font-semibold text-ink">{t.use}</h3>
           <p className="mt-1">
             {t.termsBody}
           </p>
-          <h3 className="mt-5 font-semibold text-ink">{t.adding}</h3>
-          <p className="mt-1">
-            {t.store}
-          </p>
+          {/* A new tab keeps the draft, which is only in memory. */}
+          <a href={pathFor(lang, "privacy")} target="_blank" className="link mt-5 inline-block">
+            {t.full}<span className="sr-only"> {t.tab}</span>
+          </a>
         </div>
       </InfoDialog>
     </>

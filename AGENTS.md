@@ -4,7 +4,7 @@ This app helps small NGOs and community groups check whether a climate, food or 
 
 ## Working on the checker
 
-- **Routes and UI.** English uses `/` and `/add-fund`. The routes in `app/(english)/` and `app/[lang]/` share `app/_home.tsx`, `app/_add-fund.tsx` and `app/_layout.tsx`. Make shared changes there or in `components/`.
+- **Routes and UI.** English uses `/`, `/add-fund` and `/privacy`. The routes in `app/(english)/` and `app/[lang]/` share `app/_home.tsx`, `app/_add-fund.tsx`, `app/_privacy.tsx` and `app/_layout.tsx`. Make shared changes there or in `components/`.
 - **Matching.** The AI model judges the full text, not a summary of it. `lib/ai-summary.ts` reads the idea once, then `lib/ai-assessment.ts` compares the full text with each fund's published rules in a separate call. The model reports findings. Code looks up place and applicant type, checks that every quote is in the applicant's text and works out the result. Don't ask the model for an overall verdict, and never let an unquoted claim count as met.
 - **Fallback.** If a fund can't be checked by the model, `lib/read-idea.ts` and `lib/check.ts` give a basic keyword check, labelled as such. Keep it working.
 - **Progress.** `checkIdea` streams each part as it finishes. In the browser, wait for streamed parts with `settled` from `lib/settled.ts`. Calling `.catch()` on one returns undefined, which silently turns every result into the fallback.

@@ -20,6 +20,10 @@ const themeScript = `
   } catch {}
 `;
 
+// Cloudflare Web Analytics. Set only in production, so other environments aren't counted.
+// next.config.ts allows the script in the Content Security Policy when this is set.
+const analyticsToken = process.env.CLOUDFLARE_ANALYTICS_TOKEN;
+
 export default async function RootLayout({ children, params }: {
   children: React.ReactNode;
   params: Promise<{ lang?: string }>;
@@ -32,7 +36,13 @@ export default async function RootLayout({ children, params }: {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body><Language value={{ lang, t: common }}>{children}</Language></body>
+      <body>
+        <Language value={{ lang, t: common }}>{children}</Language>
+        {analyticsToken && (
+          <script type="module" defer src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: analyticsToken })} />
+        )}
+      </body>
     </html>
   );
 }

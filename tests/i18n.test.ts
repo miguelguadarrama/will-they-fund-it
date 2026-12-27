@@ -24,8 +24,9 @@ function structure(value: unknown): unknown {
 
 test("the original URLs stay English and only registered languages are accepted", () => {
   assert.equal(pathFor("en"), "/");
-  assert.equal(pathFor("en", true), "/add-fund");
-  assert.equal(pathFor("ar", true), "/ar/add-fund");
+  assert.equal(pathFor("en", "add-fund"), "/add-fund");
+  assert.equal(pathFor("ar", "add-fund"), "/ar/add-fund");
+  assert.equal(pathFor("en", "privacy"), "/privacy");
   for (const invalid of ["", "constructor", "toString", "xx"]) assert.equal(isLocale(invalid), false);
 });
 

@@ -21,14 +21,14 @@
     "privacy": "Nous envoyons le texte à un modèle d’IA. Nous ne conservons ni votre idée ni votre fichier.",
     "terms": "Confidentialité et conditions",
     "policy": "Politique de confidentialité",
+    "full": "Lire la politique de confidentialité complète",
+    "tab": "(nouvel onglet)",
     "document": "Nous extrayons le texte et supprimons notre copie. L’original reste sur votre appareil.",
     "ai": "Le modèle d’IA fonctionne sur Amazon Bedrock et compare votre texte aux règles publiées de chaque fonds. AWS peut traiter le texte dans un autre pays.",
     "sensitive": "Supprimez les données sensibles avant l’envoi.",
     "use": "Conditions d’utilisation",
     "termsBody": "Cette vérification est préliminaire. Chaque fonds décide de l’admissibilité. Consultez ses règles avant de postuler.",
-    "adding": "Ajout d’un fonds",
-    "store": "Si vous proposez un fonds, nous conservons la fiche et vos coordonnées pour l’examen et le suivi. Vos coordonnées restent confidentielles.",
-    "footer": "Service indépendant et gratuit, sans affiliation ni soutien d’aucun fonds. Chaque règle renvoie à sa source publiée.",
+    "footer": "Service indépendant et gratuit, sans affiliation ni soutien d’aucun fonds.",
     "top": "Haut de page",
     "add": "Ajoutez votre fonds",
     "themes": {
@@ -140,7 +140,6 @@
       "questions": "Questions qu’un évaluateur pourrait poser",
       "wrote": "Vous avez écrit :",
       "site": "Site du fonds",
-      "tab": "(nouvel onglet)",
       "date": "Sources vérifiées le {date}",
       "back": "Retour à la synthèse",
       "source": "Source"
@@ -304,5 +303,18 @@
       "authority": "Seul un représentant du fonds peut l’ajouter.",
       "limit": "Limitez-vous à {max} caractères."
     }
+  },
+  "privacy": {
+    "description": "Comment Will They Fund It? traite votre idée, vos coordonnées et les statistiques de visite.",
+    "idea": "Votre idée ou document",
+    "adding": "Ajout d’un fonds",
+    "store": "Si vous proposez un fonds, nous conservons la fiche et vos coordonnées pour l’examen et le suivi. Vos coordonnées restent confidentielles.",
+    "statistics": "Statistiques de visite",
+    "analytics": "Nous utilisons Cloudflare Web Analytics pour compter les visites et mesurer la vitesse des pages. Cet outil reçoit l’adresse de la page, le site d’où vous venez et des informations de base sur votre navigateur et votre appareil. Il n’utilise pas de cookies et nous ne lui envoyons ni votre idée ni votre fichier.",
+    "cookies": "Cookies et journaux",
+    "cookie": "Notre hébergeur, AWS Amplify, dépose un cookie valable 24 heures au maximum. Il permet à la page de continuer à fonctionner si nous mettons l’application à jour pendant votre visite. Si vous choisissez l’apparence claire ou sombre, votre navigateur s’en souvient.",
+    "logs": "AWS Amplify enregistre aussi un échantillon des requêtes, avec l’adresse IP, l’adresse de la page et le type de navigateur. Ces journaux nous servent à résoudre les problèmes. Ils sont supprimés au bout de 7 jours.",
+    "contact": "Contact",
+    "questions": "Écrivez-nous pour toute question sur la confidentialité ou les informations que vous nous avez envoyées :"
   }
 }

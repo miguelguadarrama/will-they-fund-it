@@ -18,7 +18,7 @@ export default async function AddFund({ params }: Props) {
   const { form } = await messages(await language(params));
   return (
     <>
-      <Header />
+      <Header page="add-fund" />
       <main id="main" tabIndex={-1} className="step">
         <FundForm t={form} />
       </main>

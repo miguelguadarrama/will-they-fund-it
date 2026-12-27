@@ -192,7 +192,7 @@ function FundCard({ result, fits, flag, state, onToggle }: {
 }
 
 function FundDetails({ result, fits, flag }: { result: FundResult; fits: FundResult[]; flag: boolean }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const { route, result: r, status } = useHome();
   const { fund, checks, assessment } = result;
   const date = new Date(fund.lastChecked).toLocaleDateString(lang === "en" ? "en-GB" : lang, {
@@ -273,7 +273,7 @@ function FundDetails({ result, fits, flag }: { result: FundResult; fits: FundRes
       <div className="mt-4 flex flex-wrap items-center gap-x-5 border-t border-line pt-2 text-sm">
         <a href={fund.url} target="_blank" rel="noreferrer" className="btn-quiet gap-1">
           {r.site} <Icon name="external" className="size-4" />
-          <span className="sr-only"> · <bdi lang="en">{fund.name}</bdi> {r.tab}</span>
+          <span className="sr-only"> · <bdi lang="en">{fund.name}</bdi> {t.tab}</span>
         </a>
         <span className="text-soft">{format(r.date, { date })}</span>
         <button type="button" className="btn-quiet gap-1 sm:ms-auto" onClick={() => scrollToSection("overview")}>
@@ -331,10 +331,11 @@ function Quote({ text }: { text?: string }) {
 }
 
 function Source({ href, label, guidance }: { href: string; label: string; guidance?: string }) {
+  const { t } = useLanguage();
   const { result: r } = useHome();
   const link = (url: string, text: string) => (
     <a href={url} target="_blank" rel="noreferrer" className="link text-sm">
-      {text}<span className="sr-only">: {label} {r.tab}</span>
+      {text}<span className="sr-only">: {label} {t.tab}</span>
     </a>
   );
   return (
