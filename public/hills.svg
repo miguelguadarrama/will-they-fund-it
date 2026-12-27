@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      circle { fill: #ffe8ae }
+      g { stroke: #9db9b4 }
+      path[fill="#e6efe6"] { fill: #1b3336 }
+      path[fill="#d0e3d8"] { fill: #254449 }
+      path[fill="#b3d3c2"] { fill: #2f5557 }
+      path[fill="#8ebca8"] { fill: #33605a }
+    }
+  </style>
   <circle cx="1168" cy="147" r="56" fill="#f6cc77"/>
   <g fill="none" stroke="#748f81" stroke-width="2" stroke-linecap="round">
     <path d="M986 111q7-1 12 5 2-7 11-10m17-15q5-2 9 3 1-5 8-8m-86 52q6 0 9 4 2-6 7-7"/>

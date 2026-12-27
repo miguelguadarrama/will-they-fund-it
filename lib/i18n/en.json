@@ -1,6 +1,12 @@
 {
   "common": {
     "language": "Language",
+    "appearance": "Appearance",
+    "colorScheme": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
     "switchWarning": "Changing language starts a new page. Your entries will be lost. Continue?",
     "skip": "Skip to main content",
     "funds": "Funds we check",

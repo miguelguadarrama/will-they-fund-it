@@ -1,6 +1,12 @@
 {
   "common": {
     "language": "语言",
+    "appearance": "外观",
+    "colorScheme": {
+      "system": "跟随系统",
+      "light": "浅色",
+      "dark": "深色"
+    },
     "switchWarning": "切换语言会清除已填写的内容。继续吗？",
     "skip": "跳至主要内容",
     "funds": "基金列表",

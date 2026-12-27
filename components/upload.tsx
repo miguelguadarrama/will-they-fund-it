@@ -124,7 +124,7 @@ function DocumentProgress({ stage }: { stage: Stage }) {
   return (
     <div className="document-progress">
       <div aria-hidden className="relative mx-auto my-8 grid size-28 place-items-center rounded-full bg-accent-wash text-accent">
-        <svg viewBox="0 0 48 56" className="h-14" fill="white" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+        <svg viewBox="0 0 48 56" className="h-14 fill-card" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
           <path d="M8 2h20l16 16v31q0 5-5 5H9q-5 0-5-5V7q0-5 4-5Z" />
           <path d="M28 2v16h16M13 26h22M13 34h22M13 42h13" />
         </svg>

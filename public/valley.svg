@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 320" preserveAspectRatio="none">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      :root { filter: brightness(.5) saturate(.8) hue-rotate(24deg) }
+      #classroom [fill="#265f4f"] { fill: #ffcc7e }
+      #classroom [fill="#faf4dc"] { fill: #80a49d }
+    }
+  </style>
   <defs>
     <g id="turbine">
       <path fill="#fcfdf8" stroke="#7da293" stroke-width="1" d="M-1 0h2l2.8 115h-7.6Z"/>

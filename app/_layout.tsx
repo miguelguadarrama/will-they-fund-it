@@ -10,7 +10,15 @@ const geist = Geist({
   adjustFontFallback: false,
 });
 
-export const viewport: Viewport = { themeColor: "#fafaf6" };
+export const viewport: Viewport = { colorScheme: "light dark" };
+
+// Apply a saved override before first paint. With no override CSS follows the OS.
+const themeScript = `
+  try {
+    const theme = localStorage.getItem("theme");
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  } catch {}
+`;
 
 export default async function RootLayout({ children, params }: {
   children: React.ReactNode;
@@ -19,7 +27,11 @@ export default async function RootLayout({ children, params }: {
   const lang = await language(params);
   const { common } = await messages(lang);
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${geist.variable} antialiased`}>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${geist.variable} antialiased`}
+      suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body><Language value={{ lang, t: common }}>{children}</Language></body>
     </html>
   );

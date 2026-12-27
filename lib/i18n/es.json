@@ -1,6 +1,12 @@
 {
   "common": {
     "language": "Idioma",
+    "appearance": "Apariencia",
+    "colorScheme": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
     "switchWarning": "Al cambiar de idioma se perderán tus datos sin guardar. ¿Continuar?",
     "skip": "Ir al contenido principal",
     "funds": "Fondos que evaluamos",

@@ -9,6 +9,7 @@ import { APP_NAME } from "@/lib/copy";
 import { Icon } from "./icon";
 import { InfoDialog } from "./info-dialog";
 import { PrivacyNotice } from "./privacy-notice";
+import { Appearance } from "./appearance";
 import { scrollToSection } from "./scroll";
 
 /** Pages outside the checker leave out `onHome`, and the brand links to the home page. */
@@ -36,7 +37,7 @@ export function Header({ onHome, showFunds = false, dirty = false }: { onHome?: 
       {onHome
         ? <button type="button" className="brand" onClick={onHome}>{brand}</button>
         : <Link href={pathFor(lang)} prefetch={false} className="brand">{brand}</Link>}
-      <nav className="flex flex-wrap items-center gap-x-4 text-[0.95rem] font-medium sm:gap-x-7">
+      <nav className="flex flex-wrap items-center text-[0.95rem] font-medium sm:gap-x-4 lg:gap-x-7">
         {showFunds && (
           <button type="button" className="hidden min-h-11 items-center gap-2 hover:text-accent sm:flex"
             onClick={() => scrollToSection("funds")}>
@@ -44,7 +45,7 @@ export function Header({ onHome, showFunds = false, dirty = false }: { onHome?: 
           </button>
         )}
         <InfoDialog title={t.how}
-          trigger={<><Icon name="help" className="size-[1.15rem]" /> <span className="max-sm:sr-only">{t.how}</span></>}
+          trigger={<><Icon name="help" className="size-[1.15rem]" /> <span className="max-[50rem]:sr-only">{t.how}</span></>}
           className="flex min-h-11 items-center gap-2 hover:text-accent">
           <ol className="mt-6 list-decimal space-y-5 ps-5 text-soft marker:font-semibold marker:text-accent">
             <li><strong className="block text-ink">{t.describe}</strong>
@@ -60,8 +61,8 @@ export function Header({ onHome, showFunds = false, dirty = false }: { onHome?: 
         </InfoDialog>
         <InfoDialog title={t.language} className="flex min-h-11 items-center gap-1.5 hover:text-accent"
           trigger={<><Icon name="globe" /><span className="sr-only">{t.language} </span>
-            <span className="max-sm:hidden">{languages[lang]}</span>
-            <span className="uppercase sm:hidden">{lang}</span></>}>
+            <span className="max-md:hidden">{languages[lang]}</span>
+            <span className="uppercase max-[23rem]:hidden md:hidden">{lang}</span></>}>
           <ul role="list" className="mt-4 divide-y divide-line">
             {Object.entries(languages).map(([code, name]) => (
               <li key={code} lang={code} dir={code === "ar" ? "rtl" : "ltr"}>
@@ -73,6 +74,7 @@ export function Header({ onHome, showFunds = false, dirty = false }: { onHome?: 
             ))}
           </ul>
         </InfoDialog>
+        <Appearance />
       </nav>
     </header>
   );

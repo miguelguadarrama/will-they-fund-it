@@ -1,6 +1,12 @@
 {
   "common": {
     "language": "Langue",
+    "appearance": "Apparence",
+    "colorScheme": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
     "switchWarning": "Changer de langue effacera vos réponses. Continuer ?",
     "skip": "Aller au contenu principal",
     "funds": "Fonds étudiés",
