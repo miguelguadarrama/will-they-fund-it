@@ -36,7 +36,11 @@ The checker and fund directory are available in Arabic, Chinese, English, French
 
 I also wanted to be able to explain every result. The model has to give a reason for each finding, and [the app checks](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/lib/ai-assessment.ts) that any quote it uses really appears in your text. The country and applicant type are checked against the fund’s own rules. That means I can trace a result back to the evidence behind it and update the guidance when a fund changes it.
 
-I built the [open-source app](https://github.com/miguelguadarrama/will-they-fund-it) with Next.js and TypeScript and deployed it on AWS Amplify Gen 3. The Amplify skill in the Agent Toolkit for AWS helped me [review how the app handles database access](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/docs/amplify.md). I kept published fund listings open for anyone to read and moved the work of recording new listing requests and tracking daily AI usage to the server.
+I built the [open-source app](https://github.com/miguelguadarrama/will-they-fund-it) with Next.js and TypeScript and deployed it on AWS Amplify Gen 3. I worked with Claude Code and Codex, both using the Amplify skill from the Agent Toolkit for AWS.
+
+The skill guided the build from the start. I used it to set up the project, the database and its migrations, connect Amazon Bedrock, create the preview and production environments, add the custom domain and automate releases from GitHub. The repo has a [record of how I used it](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/docs/amplify.md).
+
+It also helped me review who can write to the database. I kept published fund listings open for anyone to read and moved the work of recording new listing requests and tracking daily AI usage to the server.
 
 ## A tip for other builders
 
@@ -47,6 +51,12 @@ If you’re building a tool that recommends something, test what happens when no
 [Amplify Basic](https://aws.amazon.com/amplify/pricing/) covers hosting and the database for $0 a month within its allowances. The AI model is billed separately. For a few hundred checks a month, I estimate a total of roughly **$5 to $10 a month**.
 
 A daily limit on AI requests keeps the cost under control. If the limit is reached or the model is unavailable, people still get a basic check based on keywords.
+
+## What I learned and would do differently
+
+My first version relied on a short summary of each idea. I learned that a summary can lose the very details a fund looks for, so the app now compares the full text with each fund’s published criteria. Next time, I’d start there.
+
+I’d also decide who can write to the database on day one. At first, the app’s public key could submit listings and use up the AI allowance directly, and I had to close that later.
 
 ## What comes next
 
