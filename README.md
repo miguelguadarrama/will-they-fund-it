@@ -1,0 +1,171 @@
+# Will They Fund It?
+
+A free web app where people describe a climate, food or water idea in their own words and see which major international funds could support it, which won't, and why. It's made for small NGOs and community groups that want a first check before spending months on a proposal.
+
+## Try it in a minute
+
+Choose **Hardier crops, Nepal**, click **Check my idea** and confirm climate, food, Nepal and NGO. Check all six funds. Compare the national route for GEF Small Grants with the partner route for the Adaptation Fund. Open the sources. GAFSP's last call is closed, so it stays out of the suggested alternatives.
+
+Now choose **Start again** and try **Youth theatre, Peru**. Leave the themes empty. The checker explains why none of the six fit. It won't suggest a climate claim to get around the rules.
+
+The [four sample ideas](lib/samples.ts) and [expected results](tests/samples.test.ts) cover these cases, school rainwater tanks in Kenya and mangrove restoration in Fiji. These are examples, not evidence of funding success.
+
+## How it works
+
+- **Type an idea** and an AI model summarises it. Confirm the theme, country, organisation and who benefits. Choose which funds to check.
+- **Upload a document** by choosing a file, accepting the terms and selecting “Check document”. Results for all funds appear directly. Use “Change details” to correct the summary or choose different funds.
+
+The overview lists direct fits first, followed by partner fits, uncertain matches, closed calls and non-matches. Select a fund to jump to its details. Direct and partner fits start expanded. Each result explains who can apply, what is met, unclear or missing, and links to the sources.
+
+The model extracts four details. [Fixed rules](lib/check.ts) compare the themes, location and applicant type against each fund independently. The beneficiary description is for review. It has no effect on eligibility. A possible match still needs a check against the current call and local requirements. A delivery partnership with WFP means helping deliver its programme.
+
+The fund directory is a dated snapshot. It does not track calls live. A review note flags any source we could not verify directly.
+
+Funds can ask to be added at `/add-fund`. Nothing is listed until a person has reviewed it.
+
+## Design choices
+
+**The home page is static and refreshes itself.** The fund list comes from the `funds` table. The page is built once and served from the CDN, so visits don't query the database.
+
+- Once a day at most, a visit makes Next.js rebuild the page in the background ([Incremental Static Regeneration](https://nextjs.org/docs/app/guides/incremental-static-regeneration)). That visitor still gets the ready-made page straight away.
+- The query is tagged `funds`, so one command publishes a change early, without a deploy.
+- If the database is down, the list comes back empty or a fund is incomplete, the refresh fails and the last good page stays up. The same problem during a deploy fails the build.
+- It uses a tagged `fetch`, not the newer `use cache`. On Amplify, `use cache` would keep a second copy in each server's memory, where Amplify's `cache revalidate` command can't clear it.
+
+**The AI has a daily limit and a stand-in.** Amazon Nova 2 Lite on Amazon Bedrock reads each idea, including ideas that aren't in English.
+
+- A single atomic database statement reserves a slot before inference. Each backend allows 200 attempts per UTC day, shared by all visitors. A failed attempt still uses a slot. Each request is limited to 6,000 input characters plus instructions, 250 output tokens and one SDK attempt. Preview and production have separate counters.
+- The server sets a 15-second abort signal. If the quota check fails, the model is unavailable or the answer is incomplete, the page flags the fallback and uses English keywords in the browser. Users can correct every field.
+- The model's reply is checked before use. Only themes, countries and organisation types the app knows get through.
+- Application logs record outcomes and token counts without proposal text or model replies. Before using real proposals, check your AWS account’s model invocation logging and retention settings.
+
+**Documents are opened in the browser.** The checker sends up to the first 6,000 characters of a PDF, Word, text or Markdown file to the AI model and keeps only the summary in page memory. The original stays on the device, and any typed draft stays separate. The PDF reader (about 550 KB compressed) loads only when someone checks a PDF and runs in a worker so the page stays responsive.
+
+**Database access follows the task.** The publishable key can read only listed funds through row level security. Public server actions validate each request. Two [server-only operations](lib/backend-writes.ts) sign the quota claim and fund submission with AWS SigV4. They use the Amplify environment role when deployed and the SDK's local credentials with Docker. The service role bypasses row level security, so these operations use fixed table and function names and never accept arbitrary columns.
+
+## Run it
+
+You need Node.js 22.18 or later and pnpm 12.30.1.
+
+```bash
+pnpm install --frozen-lockfile
+aws amplifygen3 local run   # starts the database, applies migrations and runs the app
+```
+
+This needs Docker and the latest AWS CLI v2, but no AWS account. The command prints the app's address. Plain `pnpm dev` isn't enough, because the home page reads its funds from the database.
+
+Docker supplies the Amplify backend. **Bedrock is a separate, optional cloud service.** Leave `BEDROCK_REGION` unset to try the full checker without inference charges. To enable live inference, sign in with `aws login`, set these values in `.env.local` and restart the app. The global profile may route text to another country. Calls are billed to your AWS account.
+
+```bash
+BEDROCK_REGION=ap-southeast-2
+BEDROCK_MODEL_ID=global.amazon.nova-2-lite-v1:0
+```
+
+These checks don't need the database or AWS:
+
+```bash
+pnpm test        # sample ideas, matching rules and document reading
+pnpm typecheck
+pnpm lint
+```
+
+For browser accessibility checks, start the local app, then run these commands in another terminal.
+
+```bash
+pnpm exec playwright-core install chromium --only-shell  # once
+APP_URL=http://localhost:3000 pnpm test:a11y             # use the local app's port
+```
+
+The test runs axe in Chromium, follows keyboard focus through the checker and dialogs,
+and checks for horizontal scrolling at narrow widths and with enlarged, spaced text.
+It blocks the AI request and uses an incomplete fund form to exercise validation without saving a listing.
+Also try the flow with a screen reader to check how the prompts, errors and results sound.
+
+With the Docker stack running, use a second terminal for integration checks and a production build. The local tests check public reads, private access restrictions and the 200th and 201st quota attempts in a rolled-back transaction. They never call Bedrock.
+
+```bash
+pnpm test:amplify
+aws amplifygen3 local db lint --level error --fail-on error
+
+# Next.js needs the local backend settings at build time.
+export AMPLIFY_BACKEND_URL="$(aws amplifygen3 local status --query data.endpoint --output text)"
+export AMPLIFY_BACKEND_PUBLISHABLE_KEY="$(aws amplifygen3 local status --query data.publishable_key --output text)"
+pnpm build
+```
+
+## Add or update a fund
+
+Each fund is one row in the `funds` table. No code changes are needed.
+
+1. Run `aws amplifygen3 local migration create --description "add river fund"`.
+2. Insert or update the fund in the new migration. [The funds migration](migrations/20261227031707_create_funds_table.sql) has six examples. Leave applied migrations unchanged.
+3. Run `aws amplifygen3 local migration apply` and `pnpm test:amplify`. Check the example results, then deploy to preview. Deployment applies the migrations before rebuilding the page.
+
+To refresh a published correction early, use `aws amplifygen3 cache revalidate --tag funds --env preview` for the preview environment.
+
+- Every rule needs a link to the published page it came from.
+- Update `last_checked` whenever you check the sources again.
+- Use `review_note` for anything you couldn't confirm. The app shows it with the result.
+- A new fund stays hidden until `listed` is `true`.
+
+## Review funds that ask to be added
+
+Submissions are saved in the `fund_submissions` table. Only the server saves validated submissions. The public key has no access to the table. Treat submitted links as untrusted. To see new ones locally, run the following query.
+
+```bash
+aws amplifygen3 local db query "select id, name, created_at from fund_submissions where status = 'new' order by created_at"
+```
+
+For the deployed app, use `aws amplifygen3 db query "..." --env production`.
+
+To list a fund, read the rules it links to, add it to the `funds` table, then set the submission's `status` to `listed` (or `declined`).
+
+## Repository layout
+
+| Path | What it holds |
+| --- | --- |
+| `migrations/` | The database tables, access rules and first six funds |
+| `lib/funds.ts` | Reads the funds and sets how often pages refresh |
+| `lib/fund-pack.ts` | Refuses a fund with a missing rule or source |
+| `lib/read-document.ts` | Gets the text out of an uploaded document |
+| `app/actions.ts` | Calls the AI model on the server, within the daily limit |
+| `lib/ai-summary.ts` | The AI's instructions, and the checks on its reply |
+| `lib/read-idea.ts` | The key-word reader used when the AI isn't available |
+| `lib/check.ts` | Checks a summary against one fund |
+| `lib/submission.ts` | Checks the details a fund sends |
+| `app/add-fund/` | The form for funds, and the action that saves it |
+| `components/` | The three steps (composer, summary, results) and the fund form |
+| `amplify.jsonc` | AWS Amplify Gen 3 build and backend settings |
+
+## Deploy on AWS Amplify
+
+The app is set up for Amplify Gen 3 with the [Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws). See the [build and verification record](docs/amplify.md) for the installed skill, its use and local test coverage.
+
+For a new app, use the latest AWS CLI v2. Check that your account can use the [Nova 2 Lite profile](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html) in your chosen Region. The following commands connect only preview. Skip the Bedrock integration for keyword-only operation.
+
+```bash
+aws login
+aws amplifygen3 app list
+aws amplifygen3 create
+REGION=ap-southeast-2
+PROFILE_ARN="$(aws bedrock get-inference-profile --region "$REGION" \
+  --inference-profile-identifier global.amazon.nova-2-lite-v1:0 \
+  --query inferenceProfileArn --output text)"
+aws amplifygen3 integration connect bedrock --name fund_ai --env preview --arn "$PROFILE_ARN"
+aws amplifygen3 integration get --name fund_ai
+aws amplifygen3 deploy --env preview
+```
+
+The [Amplify integration](https://docs.aws.amazon.com/amplify/latest/userguide/integrations-amazon-bedrock.html) scopes access to the selected profile and its underlying models. It supplies `BEDROCK_REGION` and `BEDROCK_MODEL_ID` to server code. Keep credentials out of the repository and browser.
+
+Open the URL printed by the CLI in a signed-out window. Check a sample, verify the server logs show token usage and confirm that the keyword fallback notice is absent. Try a PDF and check the source links. Once preview passes, connect the existing integration with `aws amplifygen3 integration connect --name fund_ai --env production` if using Bedrock, then run `aws amplifygen3 deploy --env production`.
+
+**Cost and availability.** Public environments can generate inference charges. Monitor each backend's `ai_calls` counter, model usage and Amplify Basic allowances during judging. The counter limits attempts, not dollars. A single visitor can use up the shared allowance. Bedrock is billed separately from Amplify.
+
+## Independence
+
+This app is not connected to or endorsed by any fund. Results are an initial check, not an official assessment or a funding decision.
+
+## License
+
+The code is available under the [MIT License](LICENSE). Third-party dependencies and linked fund materials remain subject to their own terms.

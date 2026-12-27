@@ -1,0 +1,351 @@
+[
+  {
+    "id": "adaptation-fund",
+    "name": "Adaptation Fund",
+    "url": "https://www.adaptation-fund.org/apply-funding/",
+    "last_checked": "2026-12-27",
+    "review_note": null,
+    "rules": {
+      "call": {
+        "text": "Proposals accepted all year",
+        "source": "https://www.adaptation-fund.org/apply-funding/project-funding/",
+        "status": "rolling"
+      },
+      "region": {
+        "text": "Developing countries.",
+        "scope": "developing",
+        "source": "https://www.adaptation-fund.org/about/"
+      },
+      "themes": {
+        "also": [
+          "water",
+          "food"
+        ],
+        "main": [
+          "climate"
+        ],
+        "text": "Pays for work that helps vulnerable communities in developing countries adapt to climate change. Water and farming ideas count when adaptation is the aim.",
+        "needs": "Adapting to climate change would have to be a genuine aim of your idea.",
+        "source": "https://www.adaptation-fund.org/about/"
+      },
+      "criteria": [
+        {
+          "text": "The country’s Designated Authority endorses the proposal",
+          "source": "https://www.adaptation-fund.org/apply-funding/project-funding/"
+        },
+        {
+          "text": "It is in line with national strategies or climate commitments",
+          "source": "https://www.adaptation-fund.org/apply-funding/project-funding/"
+        },
+        {
+          "text": "The people affected have been consulted",
+          "source": "https://www.adaptation-fund.org/apply-funding/project-funding/"
+        },
+        {
+          "text": "Environmental and social risks and gender have been considered",
+          "source": "https://www.adaptation-fund.org/apply-funding/project-funding/"
+        }
+      ],
+      "applicants": {
+        "source": "https://www.adaptation-fund.org/apply-funding/project-funding/",
+        "default": {
+          "text": "Proposals must come through an accredited national, regional or multilateral implementing entity.",
+          "needs": "An accredited implementing entity would have to submit the idea and take responsibility for it.",
+          "route": "partner"
+        }
+      }
+    }
+  },
+  {
+    "id": "african-water-facility",
+    "name": "African Water Facility",
+    "url": "https://www.africanwaterfacility.org/en/news/awf-launches-2026-call-proposals-strengthen-africas-water-and-sanitation-investment-pipeline",
+    "last_checked": "2026-12-27",
+    "review_note": "We couldn’t open this fund’s own page, so these details come from search summaries of it. Check the source before relying on them.",
+    "rules": {
+      "call": {
+        "text": "2026 call closed in September",
+        "source": "https://www.africanwaterfacility.org/en/news/awf-launches-2026-call-proposals-strengthen-africas-water-and-sanitation-investment-pipeline",
+        "status": "closed"
+      },
+      "size": {
+        "text": "Up to €1 million per approved idea in the 2026 call",
+        "source": "https://www.africanwaterfacility.org/en/news/awf-launches-2026-call-proposals-strengthen-africas-water-and-sanitation-investment-pipeline"
+      },
+      "region": {
+        "text": "African countries only.",
+        "scope": "africa",
+        "source": "https://www.afdb.org/en/topics-and-sectors/initiatives-partnerships/african-water-facility"
+      },
+      "themes": {
+        "also": [],
+        "main": [
+          "water"
+        ],
+        "text": "Supports water and sanitation in Africa.",
+        "needs": "Your idea would have to be about water or sanitation.",
+        "source": "https://www.afdb.org/en/topics-and-sectors/initiatives-partnerships/african-water-facility"
+      },
+      "criteria": [
+        {
+          "text": "It matches the call’s priorities, such as planning how to put ideas into practice, climate-resilient water systems, governance or inclusive services",
+          "source": "https://www.africanwaterfacility.org/en/news/awf-launches-2026-call-proposals-strengthen-africas-water-and-sanitation-investment-pipeline"
+        }
+      ],
+      "applicants": {
+        "public": {
+          "text": "Public institutions, utilities and basin organisations could apply to the 2026 call.",
+          "route": "direct"
+        },
+        "source": "https://www.africanwaterfacility.org/en/news/awf-launches-2026-call-proposals-strengthen-africas-water-and-sanitation-investment-pipeline",
+        "default": {
+          "text": "The 2026 call was for governments, public institutions, utilities and basin organisations. Other kinds of organisation weren’t named as eligible.",
+          "needs": "A public body, utility or basin organisation would have to lead the work.",
+          "route": "no"
+        },
+        "unknown": {
+          "text": "The 2026 call was for governments, public institutions, utilities and basin organisations.",
+          "route": "unclear"
+        }
+      }
+    }
+  },
+  {
+    "id": "gafsp",
+    "name": "Global Agriculture and Food Security Program (GAFSP)",
+    "url": "https://www.gafspfund.org/call-proposals",
+    "last_checked": "2026-12-27",
+    "review_note": null,
+    "rules": {
+      "call": {
+        "text": "Latest call closed 15 September 2026",
+        "source": "https://www.gafspfund.org/call-proposals",
+        "status": "closed"
+      },
+      "region": {
+        "text": "Each call sets its own list of eligible countries.",
+        "scope": "varies",
+        "source": "https://www.gafspfund.org/9th-call-proposals"
+      },
+      "themes": {
+        "also": [],
+        "main": [
+          "food"
+        ],
+        "text": "Supports ideas that strengthen agriculture and food systems.",
+        "needs": "Your idea would have to be about farming or food systems.",
+        "source": "https://www.gafspfund.org/call-proposals"
+      },
+      "criteria": [
+        {
+          "text": "Other funding is already part of the plan. Proposals without co-financing are ineligible",
+          "source": "https://www.gafspfund.org/9th-call-proposals"
+        },
+        {
+          "text": "An eligible supervising entity supports the proposal",
+          "source": "https://www.gafspfund.org/9th-call-proposals"
+        }
+      ],
+      "applicants": {
+        "ngo": {
+          "text": "NGOs can’t apply directly. A government or supervising entity can bring them in as partners.",
+          "needs": "A national government would have to include your work in its own proposal.",
+          "route": "partner"
+        },
+        "public": {
+          "text": "National governments of eligible countries can apply, with a supervising entity such as the World Bank or IFAD.",
+          "route": "direct"
+        },
+        "source": "https://www.gafspfund.org/9th-call-proposals",
+        "default": {
+          "text": "The latest call was open to national governments only.",
+          "route": "no"
+        },
+        "unknown": {
+          "text": "The latest call was open to national governments only. NGOs could join as partners.",
+          "route": "unclear"
+        },
+        "producer": {
+          "text": "The latest call was for governments. An earlier call for producer organisations closed in November 2025, and we found no new one.",
+          "needs": "A new call for producer organisations would have to open.",
+          "route": "unclear",
+          "source": "https://www.gafspfund.org/call-proposals"
+        }
+      }
+    }
+  },
+  {
+    "id": "gef-small-grants-programme",
+    "name": "GEF Small Grants Programme",
+    "url": "https://sgp.undp.org/about-us-157/how-to-apply.html",
+    "last_checked": "2026-12-27",
+    "review_note": null,
+    "rules": {
+      "call": {
+        "text": "Calls open country by country",
+        "source": "https://sgp.undp.org/about-us-157/how-to-apply.html",
+        "status": "varies"
+      },
+      "size": {
+        "text": "Up to $75,000, usually $25,000 to $50,000",
+        "source": "https://sgp.undp.org/about-us-157/how-to-apply.html"
+      },
+      "region": {
+        "text": "Only countries that take part in the programme. Look for yours on its list.",
+        "scope": "varies",
+        "source": "https://sgp.undp.org/"
+      },
+      "themes": {
+        "also": [
+          "water"
+        ],
+        "main": [
+          "climate"
+        ],
+        "text": "Covers climate change, biodiversity, land degradation, forests, chemicals and shared (international) waters.",
+        "needs": "Your idea would have to address one of the programme’s environmental areas.",
+        "source": "https://sgp.undp.org/"
+      },
+      "criteria": [
+        {
+          "text": "It fits your country’s programme strategy",
+          "source": "https://sgp.undp.org/about-us-157/grant-eligibility.html"
+        },
+        {
+          "text": "It answers a call from the national programme",
+          "source": "https://sgp.undp.org/about-us-157/how-to-apply.html"
+        }
+      ],
+      "applicants": {
+        "ngo": {
+          "text": "NGOs and community-based organisations apply directly to the national programme.",
+          "route": "direct"
+        },
+        "source": "https://sgp.undp.org/about-us-157/grant-eligibility.html",
+        "default": {
+          "text": "Grants go to NGOs, community-based organisations and grassroots organisations.",
+          "needs": "An NGO or community organisation would have to lead the work.",
+          "route": "no"
+        },
+        "unknown": {
+          "text": "Grants go to NGOs, community-based organisations and grassroots organisations.",
+          "route": "unclear"
+        },
+        "producer": {
+          "text": "Grants go to NGOs, community-based organisations and grassroots organisations. Ask the national coordinator whether your group counts.",
+          "route": "unclear"
+        }
+      }
+    }
+  },
+  {
+    "id": "green-climate-fund",
+    "name": "Green Climate Fund",
+    "url": "https://www.greenclimate.fund/access-funding",
+    "last_checked": "2026-12-27",
+    "review_note": null,
+    "rules": {
+      "call": {
+        "text": "Concept notes reviewed all year",
+        "source": "https://www.greenclimate.fund/access-funding/project-approval-process",
+        "status": "rolling"
+      },
+      "size": {
+        "text": "Its simplified process covers contributions of up to $25 million",
+        "source": "https://www.greenclimate.fund/access-funding/simplified-approval-process"
+      },
+      "region": {
+        "text": "Developing countries.",
+        "scope": "developing",
+        "source": "https://www.greenclimate.fund/countries"
+      },
+      "themes": {
+        "also": [
+          "water",
+          "food"
+        ],
+        "main": [
+          "climate"
+        ],
+        "text": "Supports ideas that address climate change. Food and water security are among the areas it covers.",
+        "needs": "Responding to climate change would have to be a genuine aim of your idea.",
+        "source": "https://www.greenclimate.fund/access-funding"
+      },
+      "criteria": [
+        {
+          "text": "The country’s national designated authority is involved",
+          "source": "https://www.greenclimate.fund/access-funding/project-approval-process/investment-framework"
+        },
+        {
+          "text": "Impact potential, and potential for a lasting “paradigm shift”",
+          "source": "https://www.greenclimate.fund/access-funding/project-approval-process/investment-framework"
+        },
+        {
+          "text": "Sustainable development potential, and the needs of the recipient",
+          "source": "https://www.greenclimate.fund/access-funding/project-approval-process/investment-framework"
+        },
+        {
+          "text": "Efficiency and effectiveness",
+          "source": "https://www.greenclimate.fund/access-funding/project-approval-process/investment-framework"
+        }
+      ],
+      "applicants": {
+        "source": "https://www.greenclimate.fund/access-funding",
+        "default": {
+          "text": "Funding goes through Accredited Entities. A separate route (PSAA) lets a non-accredited institution propose one specific idea, after a capacity assessment.",
+          "needs": "An Accredited Entity would have to take responsibility for the work, or your organisation would have to pass the PSAA assessment.",
+          "route": "partner"
+        }
+      }
+    }
+  },
+  {
+    "id": "world-food-programme",
+    "name": "World Food Programme",
+    "url": "https://www.wfp.org/partnering-with-wfp-for-ngos",
+    "last_checked": "2026-12-27",
+    "review_note": "We couldn’t open this fund’s own page, so these details come from search summaries of it. Check the source before relying on them.",
+    "rules": {
+      "call": {
+        "text": "Calls appear on the UN Partner Portal",
+        "source": "https://www.wfp.org/partnering-with-wfp-for-ngos",
+        "status": "varies"
+      },
+      "region": {
+        "text": "Calls are for places where WFP works. Check for one in your country.",
+        "scope": "varies",
+        "source": "https://www.wfp.org/partnering-with-wfp-for-ngos"
+      },
+      "themes": {
+        "also": [],
+        "main": [
+          "food"
+        ],
+        "text": "Works with NGOs on food assistance.",
+        "needs": "Your idea would have to be about food or hunger.",
+        "source": "https://www.wfp.org/partnering-with-wfp-for-ngos"
+      },
+      "criteria": [
+        {
+          "text": "Your organisation has a verified UN Partner Portal profile",
+          "source": "https://www.wfp.org/partnering-with-wfp-for-ngos"
+        },
+        {
+          "text": "You can work under a Field Level Agreement, WFP’s contract with NGOs",
+          "source": "https://www.wfp.org/partnering-with-wfp-for-ngos"
+        }
+      ],
+      "applicants": {
+        "ngo": {
+          "text": "NGOs register on the UN Partner Portal and answer calls to deliver WFP’s work. It isn’t a grant for your own idea.",
+          "route": "delivery"
+        },
+        "source": "https://www.wfp.org/partnering-with-wfp-for-ngos",
+        "default": {
+          "text": "This route is for NGOs that deliver WFP’s work. We found nothing about other kinds of organisation.",
+          "route": "unclear"
+        }
+      }
+    }
+  }
+]

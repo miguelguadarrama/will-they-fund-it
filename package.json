@@ -1,0 +1,44 @@
+{
+  "name": "will-they-fund",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test tests/*.test.ts",
+    "test:a11y": "node --test tests/accessibility.local.ts",
+    "test:amplify": "node --test tests/amplify.local.ts",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1197.0",
+    "@aws-sdk/credential-provider-node": "3.973.2",
+    "fflate": "^0.8.4",
+    "next": "16.5.3",
+    "pdfjs-dist": "^6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "4.14.1",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "playwright-core": "1.65.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "description": "Free first check of which international climate, food and water funds could fit an idea",
+  "engines": {
+    "node": ">=22.18"
+  }
+}

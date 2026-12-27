@@ -1,0 +1,172 @@
+// Opt in against a running local app. The checker uses its offline fallback.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import axe from "axe-core";
+import { chromium } from "playwright-core";
+
+test("keyboard navigation, accessibility and text resizing", async (t) => {
+  const url = new URL(process.env.APP_URL ?? "http://localhost:3000");
+  assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(url.hostname));
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ baseURL: url.origin, reducedMotion: "reduce" });
+  await page.route("**/*", (route) =>
+    route.request().method() === "POST" && new URL(route.request().url()).pathname !== "/add-fund"
+      ? route.abort() : route.continue(),
+  );
+  await page.addInitScript({ content: axe.source });
+
+  const button = (name: string | RegExp) => page.getByRole("button", { name });
+  const focused = (selector: string) => page.locator(selector + ":focus").waitFor({ timeout: 5000 });
+
+  async function audit(state: string) {
+    const failures = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const { violations } = await axe.run(document, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
+        rules: { "label-content-name-mismatch": { enabled: true } },
+      });
+      return violations.flatMap(({ id, nodes }) => nodes.map(({ target, failureSummary }) =>
+        `${id} on ${target}: ${failureSummary}`));
+    });
+    assert.deepEqual(failures, [], state);
+
+    // Test a narrow viewport and larger type with custom text spacing.
+    for (const width of [320, 390, 640]) {
+      await page.setViewportSize({ width, height: 800 });
+      const style = width === 320 ? null : await page.addStyleTag({ content: `
+        html { font-size: 200% }
+        * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }
+        p { margin-bottom: 2em !important }
+      ` });
+      const overflow = await page.evaluate(() =>
+        [document.documentElement, ...document.querySelectorAll("dialog[open]")]
+          .some((el) => el.scrollWidth > el.clientWidth + 1));
+      assert.ok(!overflow, `${state} overflows at ${width}px`);
+      await style?.evaluate((el) => el.parentNode?.removeChild(el));
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
+
+  await page.goto("/");
+  await audit("home");
+  await page.keyboard.press("Tab");
+  await focused(".skip-link");
+  await page.keyboard.press("Enter");
+  await focused("main");
+  await page.keyboard.press("Tab");
+  await focused("#idea");
+  assert.ok(await page.getByRole("textbox", {
+    description: /The problem.*The country.*Who benefits.*Who you are/,
+  }).isVisible());
+  const positions = () => page.locator("#idea, [form=idea-form], .samples, .privacy").evaluateAll(
+    (elements) => elements.map((el) => el.getBoundingClientRect().top + window.scrollY),
+  );
+  for (const width of [320, 540, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.locator("#idea").fill(width === 320 ? "" : "a".repeat(19));
+    const before = await positions();
+    await button("Check my idea").press("Enter");
+    await focused("#idea[aria-invalid=true]");
+    assert.ok(await page.getByRole("alert").filter({ hasText: "Enter at least 20 characters" }).isVisible());
+    assert.deepEqual(await positions(), before, `Validation moved the page at ${width}px`);
+    await page.locator("#idea").press("b");
+    await focused("#idea[aria-invalid=false]");
+    assert.deepEqual(await positions(), before, `Clearing the error moved the page at ${width}px`);
+  }
+  await page.locator("#idea").fill("");
+  await button("Check my idea").press("Enter");
+  await audit("idea error");
+
+  await button("How it works").press("Enter");
+  await audit("instructions");
+  await page.getByRole("dialog").getByRole("button", { name: "Privacy & terms" }).press("Enter");
+  await audit("privacy");
+  await page.keyboard.press("Escape");
+  await focused("dialog[open] .link");
+  await page.keyboard.press("Escape");
+
+  await button("Upload").press("Enter");
+  await audit("upload");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "short.txt", mimeType: "text/plain", buffer: Buffer.from("short"),
+  });
+  await page.getByRole("checkbox").check();
+  await button("Check document").press("Enter");
+  await focused("input[type=file][aria-invalid=true]");
+  await audit("upload error");
+  await page.keyboard.press("Escape");
+  await focused(".upload");
+
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.keyboard.press("Enter");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "idea.txt", mimeType: "text/plain",
+    buffer: Buffer.from("Our NGO in Kenya builds rainwater tanks for schools."),
+  });
+  await page.getByRole("checkbox").press("Space");
+  assert.ok(await button("Check document").isEnabled());
+  // Hold the request so the processing step can be checked even on a fast machine.
+  const pending = Promise.withResolvers<void>();
+  await page.route("**/*", async (route) => {
+    if (route.request().method() === "POST") await pending.promise;
+    await route.fallback();
+  });
+  await button("Check document").press("Enter");
+  await page.getByRole("status").filter({ hasText: "Processing your idea" }).waitFor();
+  assert.ok(await page.getByText("Document read", { exact: true }).isVisible());
+  await audit("document processing");
+  pending.resolve();
+  await focused("h1");
+  await audit("document results in forced colors");
+  assert.ok(await page.locator("h3 button[aria-expanded=false]").filter({ hasText: "Not clear yet" }).count());
+  await button("Start again").press("Enter");
+  await focused("h1");
+  await page.emulateMedia({ forcedColors: "none" });
+
+  await button("Hardier crops").press("Enter");
+  await focused("#idea");
+  await button("Check my idea").press("Enter");
+  await focused("h1");
+  await audit("summary");
+  await button("Remove Nepal").press("Enter");
+  await focused("#country");
+  await page.locator("#country").selectOption({ label: "Nepal" });
+  await button("Clear all").press("Enter");
+  await button("Check funds").press("Enter");
+  await focused("fieldset[aria-invalid=true] input");
+  await audit("fund selection error");
+  await button("Select all").press("Enter");
+  await button(/Check \d+ funds?/).press("Enter");
+  await focused("h1");
+  const overview = page.getByRole("list", { name: "Funds by fit" }).getByRole("button");
+  const toggles = page.locator("h3 button[aria-expanded]");
+  const targets = (buttons: typeof toggles) =>
+    buttons.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-controls")));
+  assert.deepEqual(await targets(overview), await targets(toggles));
+  const order = ["Could fit directly", "Could fit with a partner", "Not clear yet", "Call closed", "Doesn’t fit"];
+  const outcomes = await toggles.locator(".outcome").allTextContents();
+  assert.deepEqual(outcomes, outcomes.toSorted((a, b) => order.indexOf(a) - order.indexOf(b)));
+  for (const [i, outcome] of outcomes.entries()) {
+    assert.ok(order.includes(outcome));
+    assert.equal(await toggles.nth(i).getAttribute("aria-expanded"), String(order.indexOf(outcome) < 2));
+  }
+  const lastId = await toggles.last().getAttribute("id");
+  assert.equal(await toggles.last().getAttribute("aria-expanded"), "false");
+  await overview.last().press("Enter");
+  await focused(`#${lastId}[aria-expanded=true]`);
+  assert.equal(new URL(page.url()).hash, "#results");
+  await toggles.last().press("Space");
+  await focused(`#${lastId}[aria-expanded=false]`);
+  await page.locator("summary").first().press("Enter");
+  await audit("results with extra criteria");
+
+  await page.goto("/add-fund");
+  await audit("fund form");
+  await page.locator("#theme-other").check();
+  await page.locator("#call_status").selectOption("open");
+  // Leave the required details blank so validation stops before any write.
+  await button("Send for review").press("Enter");
+  await focused("#name[aria-invalid=true]");
+  await audit("fund form errors");
+});

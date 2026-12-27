@@ -1,0 +1,24 @@
+{
+  // AWS Amplify Gen 3. `name` becomes part of the public URL.
+  "name": "will-they-fund",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    // Next.js can reuse query results from an earlier build. Clearing them means a deploy
+    // always publishes the current fund list.
+    "build": "rm -rf .next/cache/fetch-cache && pnpm dlx @aws-amplifygen3/adapter-nextjs@1.1.1",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    // The app has no accounts, so nobody can sign up.
+    "auth": {
+      "appName": "Will They Fund It?",
+      "emailAndPassword": {
+        "enabled": false
+      }
+    }
+  }
+}

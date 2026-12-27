@@ -1,0 +1,441 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-display: "Times New Roman", Times, serif;
+
+  /* Surfaces, type and controls */
+  --color-page: #fafaf6;
+  --color-card: #ffffff;
+  --color-ink: #162f2a;
+  --color-soft: #586862;
+  --color-line: #dbe2db;
+  --color-field: #81938a;
+  --color-accent: #12634d;
+  --color-accent-deep: #094536;
+  --color-accent-wash: #eaf5ef;
+  --color-focus: #237a61;
+  --shadow-panel: 0 2px 4px #183e2b05, 0 10px 32px -10px #183e2b14;
+
+  /* Idea themes */
+  --color-climate: #35734a;
+  --color-climate-wash: #e8f3e5;
+  --color-food: #996009;
+  --color-food-wash: #fcf2d9;
+  --color-water: #246898;
+  --color-water-wash: #e6f3fa;
+  --color-community: #825ba2;
+
+  /* Check outcomes */
+  --color-met: #146c43;
+  --color-met-wash: #e4f3eb;
+  --color-unclear: #845400;
+  --color-unclear-wash: #fcf1dc;
+  --color-missing: #a53225;
+  --color-missing-wash: #fbe9e7;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    --header-height: clamp(4.75rem, 10svh, 6.5rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply flex min-h-svh flex-col;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  main {
+    @apply grow;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  label,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  :is(header, main, section)[tabindex="-1"]:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-[5%] focus:z-10 focus:rounded-lg focus:bg-card focus:px-4 focus:py-3 focus:text-accent focus:underline;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-accent px-6 font-medium text-white transition-colors hover:bg-accent-deep;
+  }
+
+  .btn-quiet {
+    @apply inline-flex min-h-11 items-center rounded-sm font-medium text-accent underline-offset-4 hover:text-accent-deep hover:underline;
+  }
+
+  .link {
+    @apply text-accent underline decoration-1 underline-offset-3 hover:text-accent-deep hover:decoration-2;
+  }
+
+  .field {
+    @apply min-h-12 w-full min-w-0 rounded-lg border border-field bg-card px-3.5 text-ink placeholder:text-soft;
+  }
+
+  .field[aria-invalid=true] {
+    @apply border-missing;
+  }
+
+  select.field {
+    @apply appearance-none bg-no-repeat pr-10 text-ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23162f2a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 0.9rem center;
+  }
+
+  @media (forced-colors: active) {
+    button, .btn {
+      border: 1px solid ButtonText;
+    }
+
+    select.field {
+      appearance: auto;
+      background-image: none;
+      padding-right: 0;
+    }
+  }
+
+  .choice {
+    @apply inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-line bg-card px-3.5 hover:border-ink has-checked:border-accent has-checked:bg-accent-wash has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent;
+  }
+
+  .choice input {
+    @apply size-4.5 shrink-0 accent-accent outline-none;
+  }
+
+  .site-header, .site-footer {
+    @apply mx-auto flex w-[90%] max-w-[96rem] items-center justify-between gap-4;
+  }
+
+  .site-header {
+    @apply flex-wrap;
+    min-height: var(--header-height);
+  }
+
+  .brand {
+    @apply flex items-center gap-2.5 text-[1.28rem] font-semibold tracking-[-0.045em];
+  }
+
+  .site-footer {
+    @apply flex-wrap py-8 text-sm text-soft;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1.06;
+  }
+
+  .hero {
+    @apply relative isolate grid items-center justify-items-center;
+    min-height: calc(100svh - var(--header-height));
+    padding: clamp(2rem, 6svh, 6rem) 4% clamp(10rem, 26svh, 22rem);
+  }
+
+  .hero-content {
+    @apply min-w-0 w-full max-w-[56rem] text-center;
+  }
+
+  .hero h1 {
+    font-size: clamp(3.5rem, 5.5vw, 5rem);
+  }
+
+  .hero h1 em {
+    @apply text-accent;
+  }
+
+  .hero-description {
+    @apply mt-4 text-soft;
+    font-size: clamp(1rem, 1.45vw, 1.2rem);
+    text-wrap: balance;
+  }
+
+  .composer {
+    @apply rounded-[1.4rem] border bg-card text-left shadow-panel transition-[border-color,box-shadow];
+    margin-top: clamp(1.75rem, 4.5svh, 3rem);
+    border-color: var(--color-field);
+  }
+
+  .composer:has(textarea:focus-visible) {
+    @apply outline-3 outline-offset-2 outline-focus;
+  }
+
+  .composer:has([aria-invalid=true]) {
+    @apply border-missing;
+  }
+
+  .idea-label {
+    @apply flex flex-wrap items-baseline justify-between gap-x-3 px-7 pt-5;
+  }
+
+  .composer textarea {
+    @apply block w-full resize-y px-7 pt-2 pb-3 text-lg outline-none;
+    field-sizing: content;
+    min-height: clamp(5.25rem, 17svh - 2.8rem, 9.25rem);
+    max-height: max(14rem, 42svh);
+  }
+
+  .composer-tools {
+    @apply mx-5 flex items-center justify-between gap-4 border-t border-line py-4;
+  }
+
+  .composer-actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .upload {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-field px-4 font-medium text-accent transition-colors hover:border-accent hover:bg-accent-wash;
+  }
+
+  #idea-prompts {
+    @apply flex flex-wrap gap-x-5 gap-y-2 pl-2 text-sm;
+  }
+
+  .samples {
+    @apply mt-6 flex flex-wrap items-center justify-center gap-2.5 text-sm;
+  }
+
+  .samples p {
+    @apply mr-1;
+  }
+
+  .samples button {
+    @apply flex min-h-10 items-center justify-center gap-2 rounded-full border border-line bg-card/80 px-3.5 transition-colors hover:border-accent/50 hover:bg-accent-wash;
+  }
+
+  .theme {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium capitalize;
+    background: var(--wash);
+  }
+
+  .theme-climate { color: var(--color-climate); --wash: var(--color-climate-wash); }
+  .theme-water { color: var(--color-water); --wash: var(--color-water-wash); }
+  .theme-food { color: var(--color-food); --wash: var(--color-food-wash); }
+  .theme-theatre { color: var(--color-community); }
+
+  .privacy {
+    @apply mt-6 text-sm text-balance text-soft;
+  }
+
+  .explore {
+    @apply absolute bottom-7 grid size-12 place-items-center rounded-full border border-line bg-card text-accent-deep shadow-panel transition-colors hover:bg-accent-wash;
+  }
+
+  .landscape {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 -z-10 overflow-hidden;
+    height: min(25vw, 32svh);
+  }
+
+  .landscape::before, .landscape::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: center bottom / 100% 100% no-repeat;
+  }
+
+  .landscape::before { background-image: url("/hills.svg"); }
+  .landscape::after { background-image: url("/valley.svg"); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .landscape::before {
+        animation: drift linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 100vh;
+      }
+    }
+  }
+
+  @keyframes drift {
+    to { transform: translateY(24%); }
+  }
+
+  .directory {
+    @apply flex min-h-svh items-center bg-card px-[5%] py-16;
+  }
+
+  .directory .display, .step .display {
+    font-size: clamp(2.4rem, 4vw, 3.5rem);
+  }
+
+  .directory ul {
+    @apply mt-9 lg:mt-0;
+  }
+
+  .fund-row {
+    @apply grid items-center gap-x-6 gap-y-2 py-5 lg:grid-cols-[1.4fr_0.55fr_0.9fr_1.2fr] lg:py-6;
+  }
+
+  .fund-head {
+    @apply mt-8 hidden pb-3 text-sm font-medium text-soft lg:grid;
+  }
+
+  .step {
+    @apply mx-auto w-[90%] max-w-[56rem] pt-8 pb-16 sm:pt-14 sm:pb-24;
+  }
+
+  .panel {
+    @apply rounded-2xl border border-line bg-card p-5 shadow-panel sm:rounded-3xl sm:p-9;
+  }
+
+  .fund-overview {
+    @apply mt-6 grid gap-3;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+
+  @media (min-width: 68rem) {
+    .fund-overview:has(> :nth-child(4):last-child),
+    .fund-overview:has(> :nth-child(7)) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .fund-jump {
+    @apply flex h-full w-full flex-col items-start rounded-2xl border border-line bg-card p-5 text-left shadow-panel hover:border-accent focus-visible:border-accent;
+  }
+
+  .outcome {
+    @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm leading-snug font-semibold;
+  }
+
+  @media (width < 38rem) {
+    .fund-overview {
+      @apply mt-3 gap-2;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    }
+
+    .fund-jump { @apply rounded-xl p-3; }
+    .fund-jump .outcome { @apply gap-1 px-1.5 text-xs; }
+  }
+
+  .fund-body, .fund-preview {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  .fund-body[inert], .fund-preview[aria-hidden=true] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .document-progress, .fund-overview > li {
+      animation: rise-in 360ms ease-out backwards;
+    }
+
+    .document-scan {
+      box-shadow: 0 0 0 3px #65a47940;
+      animation: scan 1.5s ease-in-out infinite alternate;
+    }
+
+    .fund-jump {
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .fund-jump:hover { transform: translateY(-2px); }
+
+    .fund-body:not([data-state="jump"]), .fund-preview {
+      transition: grid-template-rows 300ms ease, opacity 220ms ease;
+    }
+  }
+
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+
+  @keyframes scan {
+    from { transform: translateY(-1.5rem); }
+    to { transform: translateY(1.5rem); }
+  }
+
+  @media (min-width: 51rem) and (max-height: 53rem) {
+    .hero { padding-block: clamp(1rem, 12svh - 4.5rem, 3rem) 21svh; }
+    .hero h1 { font-size: clamp(3.5rem, min(9svh, 5.5vw), 5rem); }
+    .composer { margin-top: 3.7svh; }
+    .samples { margin-top: 1.25rem; }
+    .privacy { margin-top: 1rem; }
+    .landscape { height: min(24vw, 26svh); }
+  }
+
+  @media (max-width: 62rem) {
+    .hero-content { max-width: 48rem; }
+    .hero { padding-bottom: max(9rem, 21svh); }
+    .landscape { height: min(24vw, 21svh); }
+    .samples p { width: 100%; }
+    #idea-prompts { column-gap: 0.8rem; }
+    .samples button { padding-inline: 0.7rem; }
+  }
+
+  @media (width > 51rem) and (width <= 62rem) {
+    #idea-prompts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+  }
+
+  @media (max-width: 51rem) {
+    .hero { padding-bottom: 11rem; }
+    .hero h1 { font-size: clamp(2.6rem, 7vw, 3.5rem); }
+    .composer-tools { flex-direction: column; align-items: stretch; }
+    .composer-actions > .btn { flex: 1; }
+    #idea-prompts { justify-content: space-between; padding-left: 0; }
+    .samples { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); }
+    .samples p { grid-column: 1 / -1; }
+    .landscape { height: 11rem; }
+  }
+
+  @media (max-width: 40rem) {
+    html { --header-height: 4.25rem; }
+    .brand { font-size: 1.05rem; gap: 0.4rem; }
+    .brand img { width: 1.875rem; }
+    .site-header nav { font-size: 0.85rem; }
+    .hero { padding: 1rem 5% 7.25rem; }
+    .hero h1 { font-size: clamp(2.65rem, 11.5vw, 3.5rem); }
+    .hero h1 em { display: block; }
+    .hero-description { margin: 1rem auto 0; max-width: 24rem; }
+    .composer { border-radius: 1.15rem; margin-top: 1.5rem; }
+    .idea-label { padding: 1rem 1rem 0; }
+    .composer textarea { min-height: 5rem; font-size: 1rem; padding: 0.5rem 1rem; }
+    .composer-tools { margin-inline: 1rem; }
+    #idea-prompts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); font-size: 0.875rem; }
+    .composer-actions { gap: 0.5rem; }
+    .composer-actions > button { padding-inline: 0.75rem; gap: 0.5rem; }
+    .samples { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.55rem; margin-top: 1.25rem; }
+    .samples button { font-size: 0.85rem; padding: 0.45rem; gap: 0.35rem; min-height: 2.75rem; line-height: 1.3; }
+    .privacy { margin-top: 1.25rem; }
+    .landscape { height: min(28vw, 7.25rem); }
+    .explore { bottom: 0.75rem; width: 2.75rem; height: 2.75rem; }
+  }
+
+  @media (max-width: 23rem) {
+    .composer-actions > button { padding-inline: 0.5rem; font-size: 0.875rem; gap: 0.375rem; }
+    .samples { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+    .site-header nav > button svg { display: none; }
+    .brand { font-size: 0.95rem; }
+    #idea-prompts { gap: 0.55rem; }
+  }
+}
