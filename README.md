@@ -45,7 +45,7 @@ Funds can ask to be added at `/add-fund`. Nothing is listed until a person has r
 
 ## Run it
 
-You need Node.js 22.18 or later and pnpm 12.30.1.
+You need Node.js 24 or later and pnpm 12.30.1.
 
 ```bash
 pnpm install --frozen-lockfile

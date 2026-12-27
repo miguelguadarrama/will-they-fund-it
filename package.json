@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "axe-core": "4.14.1",
@@ -39,6 +39,6 @@
   },
   "description": "Free first check of which international climate, food and water funds could fit an idea",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24"
   }
 }
