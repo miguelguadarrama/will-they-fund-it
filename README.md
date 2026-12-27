@@ -27,6 +27,8 @@ Funds can ask to be added at `/add-fund`. Nothing is listed until a person has r
 
 ## Languages and accessibility
 
+The app follows your device’s appearance by default. Use the half-filled circle beside the globe to choose **Light**, **[Dark](docs/dark-theme.png)** or **System**. The browser remembers your choice. Switching themes keeps your draft intact.
+
 Use the globe in the header on either page. The original URLs `/` and `/add-fund` stay in English. Arabic (`/ar`), Simplified Chinese (`/zh`), French (`/fr`), Russian (`/ru`) and Spanish (`/es`) each have a matching fund form, for example `/es/add-fund`. Bookmark the URL to return in that language. Switching opens a fresh page and warns before discarding entries. Drafts stay in memory.
 
 Next.js pre-renders each language with its own document language, direction and metadata. The server loads [typed dictionaries](lib/i18n/server.ts) and passes only the current page’s messages to interactive components. No locale redirects, cookies or translation requests are needed. The browser uses `Intl` for country labels, lists, dates and numbers. The model is asked for the beneficiary text in the selected language. Country values, organization codes and eligibility rules stay the same across languages.

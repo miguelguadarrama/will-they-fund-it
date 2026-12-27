@@ -36,7 +36,7 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     for (const width of [320, 390, 640]) {
       await page.setViewportSize({ width, height: 800 });
       if (state === "home") {
-        for (const name of ["Language", "How it works"]) {
+        for (const name of ["Language", "How it works", "Appearance"]) {
           assert.ok(await button(name).isVisible(), name + " hidden at " + width);
         }
       }
@@ -54,6 +54,7 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     await page.setViewportSize({ width: 1280, height: 800 });
   }
 
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await audit("home");
   await page.keyboard.press("Tab");
@@ -80,6 +81,40 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     await focused("#idea[aria-invalid=false]");
     assert.deepEqual(await positions(), before, `Clearing the error moved the page at ${width}px`);
   }
+  const background = () => page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor);
+  const radio = (name: string) => page.getByRole("radio", { name, exact: true });
+  const draft = await page.locator("#idea").inputValue();
+  const light = await background();
+  await page.emulateMedia({ colorScheme: "dark" });
+  const dark = await background();
+  assert.notEqual(dark, light);
+  await button("Appearance").press("Enter");
+  assert.ok(await radio("System").isChecked());
+  await audit("dark appearance dialog");
+  await radio("System").press("ArrowDown");
+  assert.ok(await radio("Light").isChecked());
+  assert.equal(await background(), light);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#idea").inputValue(), draft);
+
+  await page.reload();
+  assert.equal(await background(), light);
+  await button("Appearance").press("Enter");
+  assert.ok(await radio("Light").isChecked());
+  await radio("Dark").check();
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.reload();
+  assert.equal(await background(), dark);
+  await audit("dark home");
+  await button("Appearance").press("Enter");
+  assert.ok(await radio("Dark").isChecked());
+  await radio("System").check();
+  assert.equal(await background(), light);
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  assert.equal(await background(), dark);
+
   await page.locator("#idea").fill("");
   await button("Check my idea").press("Enter");
   await audit("idea error");

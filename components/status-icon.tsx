@@ -12,7 +12,7 @@ export function StatusIcon({ status, className = "size-4" }: { status: Status; c
   return (
     <svg viewBox="0 0 16 16" aria-hidden className={`shrink-0 ${className}`}>
       <circle cx="8" cy="8" r="8" fill={fill} />
-      <path d={path} fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={path} fill="none" stroke="var(--color-card)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
