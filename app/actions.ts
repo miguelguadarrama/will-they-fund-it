@@ -1,8 +1,9 @@
 "use server";
 
 import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
-import { INSTRUCTIONS, parseSummary, wrapIdea } from "@/lib/ai-summary";
+import { instructions, parseSummary, wrapIdea } from "@/lib/ai-summary";
 import { claimAiCall } from "@/lib/backend-writes";
+import { isLocale, type Locale } from "@/lib/i18n";
 import { MAX_IDEA_LENGTH } from "@/lib/read-document";
 import type { Summary } from "@/lib/types";
 
@@ -21,8 +22,9 @@ const bedrock = REGION ? new BedrockRuntimeClient({ region: REGION, maxAttempts:
  * today's calls are used up, or the call failed. Anyone can send a request here, so the text is
  * checked and a call is claimed before anything is spent.
  */
-export async function readWithAI(text: string): Promise<Summary | null> {
-  if (!bedrock || typeof text !== "string" || text.length > MAX_IDEA_LENGTH || text.trim().length < 20) return null;
+export async function readWithAI(text: string, lang: Locale = "en"): Promise<Summary | null> {
+  if (!bedrock || typeof lang !== "string" || !isLocale(lang)) return null;
+  if (typeof text !== "string" || text.length > MAX_IDEA_LENGTH || text.trim().length < 20) return null;
 
   try {
     // One reservation per attempt, including failed calls. Never retry a billed operation.
@@ -32,7 +34,7 @@ export async function readWithAI(text: string): Promise<Summary | null> {
     const { output, stopReason, usage } = await bedrock.send(
       new ConverseCommand({
         modelId: MODEL,
-        system: [{ text: INSTRUCTIONS }],
+        system: [{ text: instructions(lang) }],
         messages: [{ role: "user", content: [{ text: wrapIdea(text) }] }],
         // Always set: the default reserves the model's maximum and can hit the account's quota.
         // Temperature 0 keeps the summary of the same idea as steady as possible.

@@ -1,4 +1,4 @@
-import { ORGS, THEMES, type FundPack } from "./types.ts";
+import { isOrg, THEMES, type FundPack } from "./types.ts";
 import { publicUrl } from "./submission.ts";
 
 /** A row of the `funds` table, as the Data API returns it. */
@@ -48,7 +48,7 @@ export function toFundPack({ id, name, url, last_checked, review_note, rules }: 
   need(isUrl(pack.applicants?.source), "applicants.source");
   for (const [key, rule] of Object.entries(pack.applicants ?? {})) {
     if (key === "source") continue;
-    need(key === "default" || key === "unknown" || Object.hasOwn(ORGS, key), `applicants.${key}`);
+    need(key === "default" || key === "unknown" || isOrg(key), `applicants.${key}`);
     if (!rule || typeof rule !== "object") {
       problems.push(`applicants.${key}`);
       continue;

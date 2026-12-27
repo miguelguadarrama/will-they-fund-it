@@ -1,0 +1,443 @@
+{
+  "Proposals accepted all year": {
+    "es": "Se reciben propuestas todo el año",
+    "fr": "Propositions acceptées toute l’année",
+    "ru": "Заявки принимаются круглый год",
+    "zh": "全年接受提案",
+    "ar": "تُقبل المقترحات طوال العام"
+  },
+  "Developing countries.": {
+    "es": "Países en desarrollo.",
+    "fr": "Pays en développement.",
+    "ru": "Развивающиеся страны.",
+    "zh": "发展中国家。",
+    "ar": "البلدان النامية."
+  },
+  "Pays for work that helps vulnerable communities in developing countries adapt to climate change. Water and farming ideas count when adaptation is the aim.": {
+    "es": "Financia la adaptación al cambio climático de comunidades vulnerables en países en desarrollo. Las ideas sobre agua o agricultura cuentan si buscan la adaptación.",
+    "fr": "Finance l’adaptation au changement climatique des communautés vulnérables des pays en développement. Les idées sur l’eau et l’agriculture comptent si elles visent l’adaptation.",
+    "ru": "Финансирует адаптацию уязвимых сообществ в развивающихся странах к изменению климата. Идеи о воде и сельском хозяйстве подходят, если их цель — адаптация.",
+    "zh": "资助发展中国家的弱势社区适应气候变化。以适应气候变化为目标的水资源和农业项目也可申请。",
+    "ar": "يموّل دعم المجتمعات الضعيفة في البلدان النامية للتكيف مع تغير المناخ. تشمل الأهلية أفكار المياه والزراعة إذا كان هدفها التكيف."
+  },
+  "Adapting to climate change would have to be a genuine aim of your idea.": {
+    "es": "La adaptación al cambio climático debe ser un objetivo real de tu idea.",
+    "fr": "L’adaptation au changement climatique doit être un objectif réel de votre idée.",
+    "ru": "Адаптация к изменению климата должна быть реальной целью вашей идеи.",
+    "zh": "适应气候变化必须是项目的真实目标之一。",
+    "ar": "يجب أن يكون التكيف مع تغير المناخ هدفًا حقيقيًا لفكرتك."
+  },
+  "The country’s Designated Authority endorses the proposal": {
+    "es": "La autoridad designada del país respalda la propuesta",
+    "fr": "L’autorité désignée du pays approuve la proposition",
+    "ru": "Назначенный орган страны одобряет заявку",
+    "zh": "提案获所在国指定主管部门认可",
+    "ar": "تؤيد السلطة المعيّنة في البلد المقترح"
+  },
+  "It is in line with national strategies or climate commitments": {
+    "es": "Se ajusta a las estrategias nacionales o compromisos climáticos",
+    "fr": "La proposition respecte les stratégies nationales ou les engagements climatiques",
+    "ru": "Заявка соответствует национальным стратегиям или климатическим обязательствам",
+    "zh": "符合国家战略或气候承诺",
+    "ar": "يتوافق المقترح مع الاستراتيجيات الوطنية أو الالتزامات المناخية"
+  },
+  "The people affected have been consulted": {
+    "es": "Se ha consultado a las personas afectadas",
+    "fr": "Les personnes concernées ont été consultées",
+    "ru": "С затронутыми группами населения проведены консультации",
+    "zh": "已征求受影响人群的意见",
+    "ar": "تمت استشارة المتأثرين"
+  },
+  "Environmental and social risks and gender have been considered": {
+    "es": "Se han considerado los riesgos ambientales y sociales y las cuestiones de género",
+    "fr": "Les risques environnementaux et sociaux et les questions de genre ont été pris en compte",
+    "ru": "Учтены экологические и социальные риски и гендерные вопросы",
+    "zh": "已考虑环境和社会风险以及性别因素",
+    "ar": "أُخذت المخاطر البيئية والاجتماعية وقضايا النوع الاجتماعي في الحسبان"
+  },
+  "Proposals must come through an accredited national, regional or multilateral implementing entity.": {
+    "es": "Las propuestas deben pasar por una entidad ejecutora acreditada nacional, regional o multilateral.",
+    "fr": "Les propositions doivent passer par une entité de mise en œuvre accréditée nationale, régionale ou multilatérale.",
+    "ru": "Заявки подают через аккредитованную национальную, региональную или многостороннюю организацию-исполнителя.",
+    "zh": "提案必须通过经认可的国家、区域或多边执行机构提交。",
+    "ar": "يجب تقديم المقترحات عبر جهة تنفيذ معتمدة وطنية أو إقليمية أو متعددة الأطراف."
+  },
+  "An accredited implementing entity would have to submit the idea and take responsibility for it.": {
+    "es": "Una entidad ejecutora acreditada tendría que presentar la idea y asumir la responsabilidad.",
+    "fr": "Une entité de mise en œuvre accréditée doit soumettre l’idée et en assumer la responsabilité.",
+    "ru": "Аккредитованный исполнитель должен подать заявку и взять на себя ответственность.",
+    "zh": "需要由经认可的执行机构提交项目并承担责任。",
+    "ar": "يجب أن تقدّم جهة تنفيذ معتمدة الفكرة وتتحمل مسؤوليتها."
+  },
+  "We couldn’t open this fund’s own page, so these details come from search summaries of it. Check the source before relying on them.": {
+    "es": "No pudimos abrir la página del fondo. Estos datos proceden de resúmenes de búsqueda. Comprueba la fuente antes de usarlos.",
+    "fr": "Nous n’avons pas pu ouvrir la page du fonds. Ces informations proviennent des extraits des résultats de recherche. Consultez la source avant de vous y fier.",
+    "ru": "Мы не смогли открыть страницу фонда. Сведения взяты из кратких описаний в поисковой выдаче. Проверьте первоисточник, прежде чем на них полагаться.",
+    "zh": "我们无法打开该基金的网页，以下信息来自搜索结果摘要。使用前请核对原文。",
+    "ar": "تعذّر فتح صفحة الصندوق، لذا استندنا إلى ملخصات نتائج البحث. تحقّق من المصدر قبل الاعتماد على التفاصيل."
+  },
+  "2026 call closed in September": {
+    "es": "La convocatoria de 2026 cerró en septiembre",
+    "fr": "L’appel de 2026 a pris fin en septembre",
+    "ru": "Конкурс 2026 года завершился в сентябре",
+    "zh": "2026 年征集已于 9 月截止",
+    "ar": "أُغلقت دعوة ٢٠٢٦ في سبتمبر"
+  },
+  "Up to €1 million per approved idea in the 2026 call": {
+    "es": "Hasta 1 millón de euros por idea aprobada en 2026",
+    "fr": "Jusqu’à 1 million d’euros par idée retenue en 2026",
+    "ru": "До 1 млн евро на каждую одобренную идею в конкурсе 2026 года",
+    "zh": "2026 年每个获批项目最高可获 100 万欧元",
+    "ar": "حتى مليون يورو لكل فكرة مقبولة في دعوة ٢٠٢٦"
+  },
+  "African countries only.": {
+    "es": "Solo países africanos.",
+    "fr": "Pays africains uniquement.",
+    "ru": "Только страны Африки.",
+    "zh": "仅限非洲国家。",
+    "ar": "البلدان الأفريقية فقط."
+  },
+  "Supports water and sanitation in Africa.": {
+    "es": "Apoya el agua y el saneamiento en África.",
+    "fr": "Soutient l’eau et l’assainissement en Afrique.",
+    "ru": "Поддерживает водоснабжение и санитарию в Африке.",
+    "zh": "支持非洲的供水和环境卫生工作。",
+    "ar": "يدعم المياه والصرف الصحي في أفريقيا."
+  },
+  "Your idea would have to be about water or sanitation.": {
+    "es": "Tu idea debe tratar sobre agua o saneamiento.",
+    "fr": "Votre idée doit concerner l’eau ou l’assainissement.",
+    "ru": "Идея должна касаться воды или санитарии.",
+    "zh": "项目须涉及水资源或环境卫生。",
+    "ar": "يجب أن تتناول فكرتك المياه أو الصرف الصحي."
+  },
+  "It matches the call’s priorities, such as planning how to put ideas into practice, climate-resilient water systems, governance or inclusive services": {
+    "es": "Responde a las prioridades de la convocatoria, como la planificación de la ejecución, sistemas hídricos resilientes al clima, gobernanza o servicios inclusivos",
+    "fr": "Le projet correspond aux priorités de l’appel, comme la planification de la mise en œuvre, les systèmes d’eau résilients au climat, la gouvernance ou les services inclusifs",
+    "ru": "Идея отвечает приоритетам конкурса, например планированию реализации, устойчивым к изменению климата системам водоснабжения, управлению или доступности услуг",
+    "zh": "符合征集重点，例如实施规划、具有气候韧性的供水系统、治理或包容性服务",
+    "ar": "توافق أولويات الدعوة مثل التخطيط للتنفيذ أو أنظمة المياه القادرة على الصمود أمام تغير المناخ أو الحوكمة أو الخدمات الشاملة"
+  },
+  "Public institutions, utilities and basin organisations could apply to the 2026 call.": {
+    "es": "En 2026 podían solicitar financiación instituciones públicas, empresas de servicios públicos y organismos de cuenca.",
+    "fr": "Les institutions publiques, services publics et organismes de bassin pouvaient postuler en 2026.",
+    "ru": "В 2026 году могли участвовать госучреждения, коммунальные предприятия и бассейновые организации.",
+    "zh": "公共机构、公用事业单位和流域组织可参加 2026 年征集。",
+    "ar": "كان التقديم في ٢٠٢٦ متاحًا للمؤسسات العامة ومرافق الخدمات ومنظمات الأحواض."
+  },
+  "The 2026 call was for governments, public institutions, utilities and basin organisations. Other kinds of organisation weren’t named as eligible.": {
+    "es": "En 2026 se admitían gobiernos, instituciones públicas, empresas de servicios públicos y organismos de cuenca. No se mencionaban otras organizaciones como elegibles.",
+    "fr": "L’appel de 2026 visait les gouvernements, institutions publiques, services publics et organismes de bassin. Les autres organisations n’étaient pas citées comme admissibles.",
+    "ru": "Конкурс 2026 года был для правительств, госучреждений, коммунальных предприятий и бассейновых организаций. Другие организации не были указаны среди возможных заявителей.",
+    "zh": "2026 年征集面向政府、公共机构、公用事业单位和流域组织。其他类型的组织未列为合资格申请人。",
+    "ar": "استهدفت دعوة ٢٠٢٦ الحكومات والمؤسسات العامة ومرافق الخدمات ومنظمات الأحواض. لم تُذكر منظمات أخرى ضمن المؤهلين."
+  },
+  "A public body, utility or basin organisation would have to lead the work.": {
+    "es": "Un organismo público, una empresa de servicios públicos o un organismo de cuenca tendría que dirigir el trabajo.",
+    "fr": "Un organisme public, un service public ou un organisme de bassin doit diriger les travaux.",
+    "ru": "Работу должен возглавить госорган, коммунальное предприятие или бассейновая организация.",
+    "zh": "须由公共机构、公用事业单位或流域组织牵头。",
+    "ar": "يجب أن تقود العمل هيئة عامة أو مرفق خدمات أو منظمة أحواض."
+  },
+  "The 2026 call was for governments, public institutions, utilities and basin organisations.": {
+    "es": "La convocatoria de 2026 era para gobiernos, instituciones públicas, empresas de servicios públicos y organismos de cuenca.",
+    "fr": "L’appel de 2026 visait les gouvernements, institutions publiques, services publics et organismes de bassin.",
+    "ru": "Конкурс 2026 года был для правительств, госучреждений, коммунальных предприятий и бассейновых организаций.",
+    "zh": "2026 年征集面向政府、公共机构、公用事业单位和流域组织。",
+    "ar": "استهدفت دعوة ٢٠٢٦ الحكومات والمؤسسات العامة ومرافق الخدمات ومنظمات الأحواض."
+  },
+  "Latest call closed 15 September 2026": {
+    "es": "La última convocatoria cerró el 15 de septiembre de 2026",
+    "fr": "Dernier appel clos le 15 septembre 2026",
+    "ru": "Последний конкурс завершился 15 сентября 2026 года",
+    "zh": "最近一轮征集已于 2026 年 9 月 15 日截止",
+    "ar": "أُغلقت آخر دعوة في ١٥ سبتمبر ٢٠٢٦"
+  },
+  "Each call sets its own list of eligible countries.": {
+    "es": "Cada convocatoria determina qué países pueden participar.",
+    "fr": "Chaque appel fixe sa liste de pays admissibles.",
+    "ru": "У каждого конкурса свой список стран.",
+    "zh": "每轮征集单独规定符合资格的国家。",
+    "ar": "تحدد كل دعوة قائمة البلدان المؤهلة."
+  },
+  "Supports ideas that strengthen agriculture and food systems.": {
+    "es": "Apoya ideas que fortalecen la agricultura y los sistemas alimentarios.",
+    "fr": "Soutient les idées renforçant l’agriculture et les systèmes alimentaires.",
+    "ru": "Поддерживает идеи по укреплению сельского хозяйства и продовольственных систем.",
+    "zh": "支持加强农业和粮食系统的项目。",
+    "ar": "يدعم أفكارًا تعزّز الزراعة والنظم الغذائية."
+  },
+  "Your idea would have to be about farming or food systems.": {
+    "es": "Tu idea debe abordar la agricultura o los sistemas alimentarios.",
+    "fr": "Votre idée doit porter sur l’agriculture ou les systèmes alimentaires.",
+    "ru": "Идея должна касаться сельского хозяйства или продовольственных систем.",
+    "zh": "项目须涉及农业或粮食系统。",
+    "ar": "يجب أن تتناول فكرتك الزراعة أو النظم الغذائية."
+  },
+  "Other funding is already part of the plan. Proposals without co-financing are ineligible": {
+    "es": "El plan ya incluye otros fondos. Las propuestas sin cofinanciación no son elegibles",
+    "fr": "Un autre financement est déjà prévu. Les propositions sans cofinancement sont inadmissibles",
+    "ru": "В плане уже есть другие средства. Заявки без софинансирования не допускаются",
+    "zh": "计划中已有其他资金来源。没有配套资金的提案不符合资格",
+    "ar": "الخطة تشمل تمويلًا آخر بالفعل. لا تُقبل مقترحات بلا تمويل مشترك"
+  },
+  "An eligible supervising entity supports the proposal": {
+    "es": "Una entidad supervisora elegible respalda la propuesta",
+    "fr": "Une entité de supervision admissible soutient la proposition",
+    "ru": "Заявку поддерживает надзорная организация, отвечающая требованиям",
+    "zh": "提案获得合资格监督机构的支持",
+    "ar": "تدعم المقترح جهة إشراف مؤهلة"
+  },
+  "NGOs can’t apply directly. A government or supervising entity can bring them in as partners.": {
+    "es": "Las ONG no pueden solicitar directamente. Un gobierno o una entidad supervisora puede incorporarlas como socias.",
+    "fr": "Les ONG ne peuvent pas postuler directement. Un gouvernement ou une entité de supervision peut les associer comme partenaires.",
+    "ru": "НКО не могут подать заявку напрямую. Правительство или надзорная организация может привлечь их как партнёров.",
+    "zh": "非政府组织不能直接申请。政府或监督机构可邀请其作为合作伙伴参与。",
+    "ar": "لا يمكن للمنظمات غير الحكومية التقديم مباشرة. يمكن لحكومة أو جهة إشراف إشراكها كشريك."
+  },
+  "A national government would have to include your work in its own proposal.": {
+    "es": "Un gobierno nacional tendría que incluir tu trabajo en su propia propuesta.",
+    "fr": "Un gouvernement national doit inclure vos activités dans sa proposition.",
+    "ru": "Национальное правительство должно включить вашу работу в свою заявку.",
+    "zh": "需要由国家政府将你的工作纳入其提案。",
+    "ar": "يجب أن تُدرج حكومة وطنية عملك في مقترحها."
+  },
+  "National governments of eligible countries can apply, with a supervising entity such as the World Bank or IFAD.": {
+    "es": "Los gobiernos nacionales de países elegibles pueden solicitar con una entidad supervisora como el Banco Mundial o el FIDA.",
+    "fr": "Les gouvernements nationaux des pays admissibles peuvent postuler avec une entité de supervision comme la Banque mondiale ou le FIDA.",
+    "ru": "Правительства допущенных стран могут подать заявку с надзорной организацией, например Всемирным банком или МФСР.",
+    "zh": "符合资格的国家政府可与世界银行或国际农业发展基金等监督机构共同申请。",
+    "ar": "يمكن للحكومات الوطنية للبلدان المؤهلة التقديم مع جهة إشراف مثل البنك الدولي أو الصندوق الدولي للتنمية الزراعية."
+  },
+  "The latest call was open to national governments only.": {
+    "es": "Solo los gobiernos nacionales podían presentar solicitudes en la última convocatoria.",
+    "fr": "Le dernier appel était réservé aux gouvernements nationaux.",
+    "ru": "В последнем конкурсе заявки принимали только от национальных правительств.",
+    "zh": "最近一轮征集仅接受国家政府申请。",
+    "ar": "اقتصرت آخر دعوة على الحكومات الوطنية."
+  },
+  "The latest call was open to national governments only. NGOs could join as partners.": {
+    "es": "La última convocatoria solo admitía gobiernos nacionales. Las ONG podían participar como socias.",
+    "fr": "Le dernier appel était réservé aux gouvernements nationaux. Les ONG pouvaient être partenaires.",
+    "ru": "На последний конкурс заявки подавали только национальные правительства. НКО могли участвовать как партнёры.",
+    "zh": "最近一轮征集仅接受国家政府申请。非政府组织可作为合作伙伴参与。",
+    "ar": "اقتصرت آخر دعوة على الحكومات الوطنية، مع إمكانية مشاركة المنظمات غير الحكومية كشركاء."
+  },
+  "The latest call was for governments. An earlier call for producer organisations closed in November 2025, and we found no new one.": {
+    "es": "La última convocatoria era para gobiernos. La anterior para organizaciones de productores cerró en noviembre de 2025 y no encontramos otra.",
+    "fr": "Le dernier appel visait les gouvernements. Un appel pour les organisations de producteurs a pris fin en novembre 2025. Nous n’en avons pas trouvé de nouveau.",
+    "ru": "Последний конкурс был для правительств. Конкурс для объединений производителей завершился в ноябре 2025 года. Нового мы не нашли.",
+    "zh": "最近一轮面向政府。此前面向生产者组织的一轮已于 2025 年 11 月截止，我们未找到新一轮征集。",
+    "ar": "كانت آخر دعوة للحكومات. أُغلقت دعوة سابقة لمنظمات المنتجين في نوفمبر ٢٠٢٥ ولم نجد دعوة جديدة."
+  },
+  "A new call for producer organisations would have to open.": {
+    "es": "Tendría que abrirse otra convocatoria para organizaciones de productores.",
+    "fr": "Un nouvel appel pour les organisations de producteurs doit être lancé.",
+    "ru": "Нужен новый конкурс для объединений производителей.",
+    "zh": "需等到新一轮面向生产者组织的征集开始。",
+    "ar": "يجب فتح دعوة جديدة لمنظمات المنتجين."
+  },
+  "Calls open country by country": {
+    "es": "Las convocatorias se abren por país",
+    "fr": "Appels ouverts pays par pays",
+    "ru": "Конкурсы объявляют отдельно по странам",
+    "zh": "由各国分别开放申请",
+    "ar": "تُفتح الدعوات لكل بلد على حدة"
+  },
+  "Up to $75,000, usually $25,000 to $50,000": {
+    "es": "Hasta 75 000 USD, normalmente entre 25 000 y 50 000 USD",
+    "fr": "Jusqu’à 75 000 USD, généralement de 25 000 à 50 000 USD",
+    "ru": "До 75 000 долларов США, обычно от 25 000 до 50 000",
+    "zh": "最高 7.5 万美元，通常为 2.5 万至 5 万美元",
+    "ar": "حتى ٧٥ ألف دولار أمريكي، وعادةً بين ٢٥ و٥٠ ألفًا"
+  },
+  "Only countries that take part in the programme. Look for yours on its list.": {
+    "es": "Solo países participantes. Comprueba si el tuyo está en la lista.",
+    "fr": "Uniquement les pays participants. Cherchez votre pays dans la liste du programme.",
+    "ru": "Только страны, участвующие в программе. Проверьте, есть ли ваша страна в списке.",
+    "zh": "仅限参与该计划的国家。请查看名单中是否有你的国家。",
+    "ar": "البلدان المشاركة في البرنامج فقط. ابحث عن بلدك في القائمة."
+  },
+  "Covers climate change, biodiversity, land degradation, forests, chemicals and shared (international) waters.": {
+    "es": "Abarca cambio climático, biodiversidad, degradación de tierras, bosques, sustancias químicas y aguas internacionales compartidas.",
+    "fr": "Couvre le changement climatique, la biodiversité, la dégradation des terres, les forêts, les produits chimiques et les eaux internationales partagées.",
+    "ru": "Охватывает изменение климата, биоразнообразие, деградацию земель, леса, химические вещества и общие международные воды.",
+    "zh": "涵盖气候变化、生物多样性、土地退化、森林、化学品及跨国共享水域。",
+    "ar": "يشمل تغير المناخ والتنوع البيولوجي وتدهور الأراضي والغابات والمواد الكيميائية والمياه الدولية المشتركة."
+  },
+  "Your idea would have to address one of the programme’s environmental areas.": {
+    "es": "Tu idea tendría que abordar un área ambiental del programa.",
+    "fr": "Votre idée doit relever d’un domaine environnemental du programme.",
+    "ru": "Идея должна затрагивать одно из экологических направлений программы.",
+    "zh": "项目须涉及计划涵盖的某个环境领域。",
+    "ar": "يجب أن تتناول فكرتك أحد المجالات البيئية للبرنامج."
+  },
+  "It fits your country’s programme strategy": {
+    "es": "Se ajusta a la estrategia del programa en tu país",
+    "fr": "L’idée correspond à la stratégie du programme dans votre pays",
+    "ru": "Идея соответствует стратегии программы в вашей стране",
+    "zh": "符合所在国的计划战略",
+    "ar": "تنسجم الفكرة مع استراتيجية البرنامج في بلدك"
+  },
+  "It answers a call from the national programme": {
+    "es": "Responde a una convocatoria del programa nacional",
+    "fr": "Elle répond à un appel du programme national",
+    "ru": "Идея отвечает условиям конкурса национальной программы",
+    "zh": "响应国家计划的项目征集",
+    "ar": "تستجيب لدعوة من البرنامج الوطني"
+  },
+  "NGOs and community-based organisations apply directly to the national programme.": {
+    "es": "Las ONG y organizaciones comunitarias presentan solicitudes directamente al programa nacional.",
+    "fr": "Les ONG et organisations communautaires postulent directement auprès du programme national.",
+    "ru": "НКО и местные общественные организации подают заявки напрямую в национальную программу.",
+    "zh": "非政府组织和社区组织可直接向国家计划申请。",
+    "ar": "تتقدم المنظمات غير الحكومية والمجتمعية مباشرة إلى البرنامج الوطني."
+  },
+  "Grants go to NGOs, community-based organisations and grassroots organisations.": {
+    "es": "Las subvenciones se destinan a ONG y organizaciones comunitarias y de base.",
+    "fr": "Les subventions vont aux ONG, aux organisations communautaires et aux organisations de terrain.",
+    "ru": "Гранты получают НКО, местные общественные организации и низовые объединения.",
+    "zh": "资助对象包括非政府组织、社区组织和基层组织。",
+    "ar": "تُمنح الأموال للمنظمات غير الحكومية والمجتمعية والشعبية."
+  },
+  "An NGO or community organisation would have to lead the work.": {
+    "es": "Una ONG u organización comunitaria debe liderar el trabajo.",
+    "fr": "Une ONG ou une organisation communautaire doit diriger les travaux.",
+    "ru": "Работу должна возглавить НКО или местная общественная организация.",
+    "zh": "须由非政府组织或社区组织牵头。",
+    "ar": "يجب أن تقود العمل منظمة غير حكومية أو مجتمعية."
+  },
+  "Grants go to NGOs, community-based organisations and grassroots organisations. Ask the national coordinator whether your group counts.": {
+    "es": "Las subvenciones son para ONG y organizaciones comunitarias y de base. Consulta al coordinador nacional si tu grupo cumple los requisitos.",
+    "fr": "Les subventions vont aux ONG et aux organisations communautaires et de terrain. Demandez au coordinateur national si votre groupe est admissible.",
+    "ru": "Гранты получают НКО, местные общественные организации и низовые объединения. Уточните у национального координатора, подходит ли ваша группа.",
+    "zh": "资助对象包括非政府组织、社区组织和基层组织。请向国家协调员确认你的团体是否符合资格。",
+    "ar": "تُمنح الأموال للمنظمات غير الحكومية والمجتمعية والشعبية. اسأل المنسق الوطني عن أهلية مجموعتك."
+  },
+  "Concept notes reviewed all year": {
+    "es": "Se revisan notas conceptuales todo el año",
+    "fr": "Notes conceptuelles examinées toute l’année",
+    "ru": "Концептуальные записки рассматривают круглый год",
+    "zh": "全年审核概念说明",
+    "ar": "تُراجع المذكرات المفاهيمية طوال العام"
+  },
+  "Its simplified process covers contributions of up to $25 million": {
+    "es": "El proceso simplificado cubre aportaciones de hasta 25 millones de USD",
+    "fr": "La procédure simplifiée couvre des contributions allant jusqu’à 25 millions USD",
+    "ru": "По упрощённой процедуре доступны взносы до 25 млн долларов США",
+    "zh": "简化流程适用于最高 2500 万美元的出资",
+    "ar": "تشمل الإجراءات المبسطة مساهمات حتى ٢٥ مليون دولار أمريكي"
+  },
+  "Supports ideas that address climate change. Food and water security are among the areas it covers.": {
+    "es": "Apoya ideas que afrontan el cambio climático, incluida la seguridad alimentaria e hídrica.",
+    "fr": "Soutient les idées de lutte contre le changement climatique, notamment en matière de sécurité alimentaire et hydrique.",
+    "ru": "Поддерживает идеи по борьбе с изменением климата, в том числе в области продовольственной и водной безопасности.",
+    "zh": "支持应对气候变化的项目，涵盖粮食和水安全等领域。",
+    "ar": "يدعم أفكارًا تواجه تغير المناخ، بما فيها الأمن الغذائي والمائي."
+  },
+  "Responding to climate change would have to be a genuine aim of your idea.": {
+    "es": "Responder al cambio climático tiene que ser un objetivo real de tu idea.",
+    "fr": "Agir face au changement climatique doit être un objectif réel de votre idée.",
+    "ru": "Реагирование на изменение климата должно быть реальной целью вашей идеи.",
+    "zh": "应对气候变化必须是项目的真实目标之一。",
+    "ar": "يجب أن تكون مواجهة تغير المناخ هدفًا حقيقيًا لفكرتك."
+  },
+  "The country’s national designated authority is involved": {
+    "es": "Participa la autoridad nacional designada del país",
+    "fr": "L’autorité nationale désignée du pays est associée",
+    "ru": "Участвует назначенный национальный орган страны",
+    "zh": "有所在国指定的国家主管部门参与",
+    "ar": "تشارك السلطة الوطنية المعيّنة في البلد"
+  },
+  "Impact potential, and potential for a lasting “paradigm shift”": {
+    "es": "Potencial de impacto y de un cambio de paradigma duradero",
+    "fr": "Potentiel d’impact et de changement durable de paradigme",
+    "ru": "Потенциал воздействия и долгосрочной смены подхода",
+    "zh": "潜在影响及推动持久模式转变的可能性",
+    "ar": "الأثر المحتمل وإمكانية إحداث تحول جذري دائم"
+  },
+  "Sustainable development potential, and the needs of the recipient": {
+    "es": "Potencial de desarrollo sostenible y necesidades del receptor",
+    "fr": "Potentiel de développement durable et besoins du bénéficiaire",
+    "ru": "Перспективы устойчивого развития и потребности получателя",
+    "zh": "可持续发展潜力和受助方需求",
+    "ar": "إمكانات التنمية المستدامة واحتياجات المستفيد"
+  },
+  "Efficiency and effectiveness": {
+    "es": "Eficiencia y eficacia",
+    "fr": "Efficience et efficacité",
+    "ru": "Эффективность и результативность",
+    "zh": "效率和成效",
+    "ar": "الكفاءة والفعالية"
+  },
+  "Funding goes through Accredited Entities. A separate route (PSAA) lets a non-accredited institution propose one specific idea, after a capacity assessment.": {
+    "es": "La financiación pasa por entidades acreditadas. La vía PSAA permite a una institución no acreditada proponer una idea concreta tras evaluar su capacidad.",
+    "fr": "Les financements passent par des entités accréditées. La procédure PSAA permet à un organisme non accrédité de proposer une idée précise après évaluation de ses capacités.",
+    "ru": "Средства идут через аккредитованные организации. Процедура PSAA позволяет неаккредитованному учреждению предложить одну конкретную идею после оценки его возможностей.",
+    "zh": "资金通过认可机构拨付。另有 PSAA 途径，允许未经认可的机构在能力评估后提出一个具体项目。",
+    "ar": "يمر التمويل عبر جهات معتمدة. يتيح مسار منفصل (PSAA) لمؤسسة غير معتمدة اقتراح فكرة محددة بعد تقييم قدراتها."
+  },
+  "An Accredited Entity would have to take responsibility for the work, or your organisation would have to pass the PSAA assessment.": {
+    "es": "Una entidad acreditada debe asumir la responsabilidad o tu organización debe superar la evaluación PSAA.",
+    "fr": "Une entité accréditée doit assumer la responsabilité ou votre organisation doit réussir l’évaluation PSAA.",
+    "ru": "Аккредитованная организация должна взять на себя ответственность, либо ваша организация должна пройти оценку PSAA.",
+    "zh": "须由认可机构承担责任，或由你的组织通过 PSAA 评估。",
+    "ar": "يجب أن تتحمل جهة معتمدة مسؤولية العمل أو أن تجتاز منظمتك تقييم PSAA."
+  },
+  "Calls appear on the UN Partner Portal": {
+    "es": "Las convocatorias se publican en el Portal de Socios de la ONU",
+    "fr": "Appels publiés sur le Portail des partenaires de l’ONU",
+    "ru": "Конкурсы публикуют на Портале партнёров ООН",
+    "zh": "征集信息发布在联合国合作伙伴门户网站上",
+    "ar": "تُنشر الدعوات على بوابة شركاء الأمم المتحدة"
+  },
+  "Calls are for places where WFP works. Check for one in your country.": {
+    "es": "Las convocatorias se dirigen a lugares donde trabaja el PMA. Busca una en tu país.",
+    "fr": "Les appels concernent les zones où le PAM intervient. Vérifiez ceux de votre pays.",
+    "ru": "Конкурсы проводят там, где работает ВПП. Проверьте объявления в своей стране.",
+    "zh": "征集面向世界粮食计划署开展工作的地区。请查找所在国的征集信息。",
+    "ar": "تخص الدعوات المناطق التي يعمل فيها برنامج الأغذية العالمي. ابحث عن دعوة في بلدك."
+  },
+  "Works with NGOs on food assistance.": {
+    "es": "Colabora con ONG en asistencia alimentaria.",
+    "fr": "Collabore avec les ONG pour l’aide alimentaire.",
+    "ru": "Сотрудничает с НКО в сфере продовольственной помощи.",
+    "zh": "与非政府组织合作提供粮食援助。",
+    "ar": "يتعاون مع المنظمات غير الحكومية لتقديم المساعدة الغذائية."
+  },
+  "Your idea would have to be about food or hunger.": {
+    "es": "Tu idea debe abordar la alimentación o el hambre.",
+    "fr": "Votre idée doit concerner l’alimentation ou la faim.",
+    "ru": "Идея должна касаться продовольствия или борьбы с голодом.",
+    "zh": "项目须涉及粮食或饥饿问题。",
+    "ar": "يجب أن تتناول فكرتك الغذاء أو الجوع."
+  },
+  "Your organisation has a verified UN Partner Portal profile": {
+    "es": "Tu organización tiene un perfil verificado en el Portal de Socios de la ONU",
+    "fr": "Votre organisation a un profil vérifié sur le Portail des partenaires de l’ONU",
+    "ru": "У вашей организации есть подтверждённый профиль на Портале партнёров ООН",
+    "zh": "你的组织在联合国合作伙伴门户网站上有已验证的档案",
+    "ar": "لمنظمتك ملف موثّق على بوابة شركاء الأمم المتحدة"
+  },
+  "You can work under a Field Level Agreement, WFP’s contract with NGOs": {
+    "es": "Puedes trabajar con un acuerdo sobre el terreno, el contrato del PMA con las ONG",
+    "fr": "Vous pouvez travailler dans le cadre d’un accord de terrain, le contrat du PAM avec les ONG",
+    "ru": "Вы можете работать по соглашению на местах — договору ВПП с НКО",
+    "zh": "能够签署并履行世界粮食计划署与非政府组织之间的实地协议",
+    "ar": "يمكنكم العمل بموجب اتفاق ميداني، وهو عقد برنامج الأغذية العالمي مع المنظمات غير الحكومية"
+  },
+  "NGOs register on the UN Partner Portal and answer calls to deliver WFP’s work. It isn’t a grant for your own idea.": {
+    "es": "Las ONG se registran en el Portal de Socios de la ONU y responden a convocatorias para ejecutar el trabajo del PMA. No se subvenciona una idea propia.",
+    "fr": "Les ONG s’inscrivent sur le Portail des partenaires de l’ONU et répondent aux appels pour réaliser les activités du PAM. Ce dispositif ne finance pas votre propre idée.",
+    "ru": "НКО регистрируются на Портале партнёров ООН и подают заявки на выполнение задач ВПП. Грант на собственную идею не предусмотрен.",
+    "zh": "非政府组织在联合国合作伙伴门户网站注册，并响应征集以执行世界粮食计划署的工作。此途径不资助自拟项目。",
+    "ar": "تسجّل المنظمات غير الحكومية في بوابة شركاء الأمم المتحدة وتستجيب لدعوات تنفيذ أعمال برنامج الأغذية العالمي. لا يقدّم هذا المسار منحة لفكرتك الخاصة."
+  },
+  "This route is for NGOs that deliver WFP’s work. We found nothing about other kinds of organisation.": {
+    "es": "Esta vía es para ONG que ejecutan el trabajo del PMA. No encontramos información sobre otros tipos de organización.",
+    "fr": "Cette voie concerne les ONG qui réalisent les activités du PAM. Nous n’avons rien trouvé sur les autres types d’organisations.",
+    "ru": "Этот путь подходит НКО, выполняющим задачи ВПП. Сведений о других организациях мы не нашли.",
+    "zh": "此途径面向执行世界粮食计划署工作的非政府组织。我们未找到其他类型组织的相关信息。",
+    "ar": "هذا المسار للمنظمات غير الحكومية التي تنفّذ أعمال برنامج الأغذية العالمي. لم نجد معلومات عن أنواع أخرى من المنظمات."
+  }
+}

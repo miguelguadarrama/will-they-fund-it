@@ -1,15 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkFund } from "../lib/check.ts";
+import en from "../lib/i18n/en.json" with { type: "json" };
+import { checkFund as check } from "../lib/check.ts";
 import { COUNTRIES, DEVELOPING, findCountries } from "../lib/countries.ts";
 import { toFundPack, type FundRow } from "../lib/fund-pack.ts";
-import { climateHint, readIdea } from "../lib/read-idea.ts";
-import { SAMPLES } from "../lib/samples.ts";
+import { climateHint, readIdea as read } from "../lib/read-idea.ts";
 import rows from "./fixtures/funds.json" with { type: "json" };
 
 // The first six funds as they were on 27 December 2026, so changes to the live list don't affect these.
+const readIdea = (text: string) => read(text, "en", en.home.reader);
+const checkFund = (summary: ReturnType<typeof readIdea>, fund: ReturnType<typeof toFundPack>) =>
+  check(summary, fund, { lang: "en", themes: en.common.themes, checks: en.home.checks });
 const funds = (rows as FundRow[]).map(toFundPack);
-const sample = (label: string) => SAMPLES.find((s) => s.label.startsWith(label))!.text;
+const sample = (label: string) => en.home.samples.find((s) => s.label.startsWith(label))!.text;
 const outcomes = (text: string) =>
   Object.fromEntries(funds.map((f) => [f.id, checkFund(readIdea(text), f).outcome]));
 
@@ -59,7 +62,7 @@ test("no fund fits: youth theatre in Peru", () => {
 
 test("a possible climate link is mentioned, never assumed", () => {
   const text = "Our village wells run dry in every drought.";
-  assert.equal(climateHint(text), "drought");
+  assert.equal(climateHint(text, en.home.reader), "drought");
   assert.ok(!readIdea(text).themes.includes("climate"));
 });
 

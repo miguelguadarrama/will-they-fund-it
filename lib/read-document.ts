@@ -23,23 +23,23 @@ const READERS: Record<string, (file: File) => Promise<string>> = {
   md: (file) => file.text(),
 };
 
-export async function readDocument(file: File): Promise<DocumentResult> {
+export async function readDocument(file: File, errors: Record<"format" | "large" | "empty" | "broken", string>): Promise<DocumentResult> {
   const extension = file.name.split(".").pop()!.toLowerCase();
   if (!Object.hasOwn(READERS, extension)) {
-    return { ok: false, message: "Choose a PDF, Word (.docx) or text file." };
+    return { ok: false, message: errors.format };
   }
   if (file.size > MAX_FILE_BYTES) {
-    return { ok: false, message: "That file is over 10 MB. Choose a smaller one, or paste the text instead." };
+    return { ok: false, message: errors.large };
   }
 
   try {
     const text = tidy(await READERS[extension](file));
     if (!text) {
-      return { ok: false, message: "We couldn’t find any text in that file. If it’s a scan, type or paste your idea instead." };
+      return { ok: false, message: errors.empty };
     }
     return { ok: true, ...shorten(text) };
   } catch {
-    return { ok: false, message: "We couldn’t open that file. It may be damaged or need a password. Try another, or paste the text instead." };
+    return { ok: false, message: errors.broken };
   }
 }
 

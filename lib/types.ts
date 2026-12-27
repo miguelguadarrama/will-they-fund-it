@@ -1,13 +1,12 @@
 export const THEMES = ["climate", "food", "water"] as const;
 export type Theme = (typeof THEMES)[number];
 
-export const ORGS = {
-  ngo: "NGO or community group",
-  producer: "Farmer or producer organisation",
-  public: "Government or public body",
-  business: "Business",
-} as const;
-export type Org = keyof typeof ORGS;
+export const ORGS = ["ngo", "producer", "public", "business"] as const;
+export type Org = (typeof ORGS)[number];
+
+export function isOrg(value: string): value is Org {
+  return ORGS.some(org => org === value);
+}
 
 /** The editable details of an idea used to check each fund. */
 export type Summary = {

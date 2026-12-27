@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import en from "../lib/i18n/en.json" with { type: "json" };
 import { strToU8, zipSync } from "fflate";
 import { MAX_IDEA_LENGTH, readDocument, readDocx, shorten, tidy } from "../lib/read-document.ts";
 
 const docx = (body: string) =>
   zipSync({ "word/document.xml": strToU8(`<w:document><w:body>${body}</w:body></w:document>`) });
-const upload = (name: string, content: BlobPart) => readDocument(new File([content], name));
+const upload = (name: string, content: BlobPart) => readDocument(new File([content], name), en.home.upload);
 
 test("a Word document becomes plain text, without deleted words", async () => {
   const text = await readDocx(docx(

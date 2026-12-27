@@ -1,10 +1,12 @@
 "use client";
 
+import { format } from "@/lib/i18n";
+import { useHome, useLanguage } from "./language";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { MAX_IDEA_LENGTH } from "@/lib/read-document";
 import { readIdea } from "@/lib/read-idea";
 import type { Reading } from "@/lib/read-summary";
-import { SAMPLES } from "@/lib/samples";
+import { Emphasis } from "./emphasis";
 import { Icon } from "./icon";
 import { PrivacyNotice } from "./privacy-notice";
 import { scrollToSection, useLandingScroll } from "./scroll";
@@ -13,12 +15,7 @@ import { Upload } from "./upload";
 
 const MIN_IDEA_LENGTH = 20;
 
-const sampleIcons = {
-  "Rainwater tanks": "water",
-  "Hardier crops": "food",
-  Mangroves: "climate",
-  "Youth theatre": "theatre",
-} as const;
+const sampleIcons = ["water", "food", "climate", "theatre"] as const;
 
 export function Composer({
   text,
@@ -33,18 +30,21 @@ export function Composer({
   onSubmit: () => void;
   onDocument: (reading: Reading, shortened: boolean) => void;
 }) {
+  const { lang } = useLanguage();
+  const t = useHome();
+  const min = MIN_IDEA_LENGTH.toLocaleString(lang);
   const [tooShort, setTooShort] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   useLandingScroll();
 
   // Reading a long text takes a moment, so typing never waits for these hints to catch up.
   const settled = useDeferredValue(text);
-  const read = useMemo(() => readIdea(settled), [settled]);
+  const read = useMemo(() => readIdea(settled, lang, t.reader), [settled, lang, t.reader]);
   const prompts = [
-    { label: "The problem", done: text.trim().length >= 60 },
-    { label: "The country", done: read.countries.length > 0 },
-    { label: "Who benefits", done: read.beneficiaries !== "" },
-    { label: "Who you are", done: read.org !== null },
+    { label: t.problem, done: text.trim().length >= 60 },
+    { label: t.country, done: read.countries.length > 0 },
+    { label: t.benefit, done: read.beneficiaries !== "" },
+    { label: t.who, done: read.org !== null },
   ];
 
   function edit(next: string) {
@@ -67,10 +67,10 @@ export function Composer({
       <div className="landscape" aria-hidden="true" />
       <div className="hero-content">
         <h1 data-step-heading tabIndex={-1} className="display">
-          Which funds fit <em>your idea?</em>
+          <Emphasis text={t.intro} />
         </h1>
         <p className="hero-description">
-          Check your climate, food or water idea against major international funds.
+          {t.description}
         </p>
 
         <div className="composer">
@@ -83,20 +83,21 @@ export function Composer({
             }}
           >
             <div className="idea-label">
-              <label htmlFor="idea" className="text-sm text-soft">Describe your idea in your own words</label>
+              <label htmlFor="idea" className="text-sm text-soft">{t.label}</label>
               {/* Both messages size the same grid cell, even when one wraps. */}
-              <div className="grid text-sm sm:text-right [&>span]:col-start-1 [&>span]:row-start-1">
+              <div className="grid text-sm sm:text-end [&>span]:col-start-1 [&>span]:row-start-1">
                 <span id="idea-length" className={tooShort ? "invisible" : "text-soft"}>
-                  {MIN_IDEA_LENGTH}–{MAX_IDEA_LENGTH.toLocaleString("en")} characters
+                  {format(t.length, { min, max: MAX_IDEA_LENGTH.toLocaleString(lang) })}
                 </span>
                 <span id="idea-error" role="alert" className={`font-medium text-missing ${tooShort ? "" : "invisible"}`}>
-                  Enter at least {MIN_IDEA_LENGTH} characters
+                  {format(t.short, { min })}
                 </span>
               </div>
             </div>
             <textarea
               ref={field}
               id="idea"
+              dir="auto"
               value={text}
               rows={3}
               required
@@ -124,7 +125,7 @@ export function Composer({
                     <span aria-hidden className="size-4 rounded-full border-[1.5px] border-dashed border-field" />
                   )}
                   {label}
-                  {done && <span className="sr-only"> (included)</span>}
+                  {done && <span className="sr-only"> ({t.included})</span>}
                 </li>
               ))}
             </ul>
@@ -132,17 +133,17 @@ export function Composer({
               <Upload disabled={reading} onDocument={onDocument} />
               <button type="submit" form="idea-form" className="btn" aria-disabled={reading} aria-live="polite"
                 aria-describedby="idea-privacy">
-                {reading ? "Reading your idea…" : <>Check my idea <Icon name="right" /></>}
+                {reading ? t.reading : <>{t.check} <Icon name="right" /></>}
               </button>
             </div>
           </div>
         </div>
 
         <div className="samples">
-          <p className="text-soft">Try an example</p>
-          {SAMPLES.map((sample) => {
-            const [idea, country] = sample.label.split(", ");
-            const icon = sampleIcons[idea as keyof typeof sampleIcons];
+          <p className="text-soft">{t.try}</p>
+          {t.samples.map((sample, index) => {
+            const [idea, location] = sample.label.split(/(?=[,،，])/);
+            const icon = sampleIcons[index];
             return (
               <button
                 key={sample.label}
@@ -157,7 +158,7 @@ export function Composer({
                 {icon && <Icon name={icon} className={`size-[1.15rem] theme-${icon}`} />}
                 <span>
                   {idea}
-                  {country && <span className="max-[30rem]:hidden">, {country}</span>}
+                  <span className="max-[30rem]:hidden">{location}</span>
                 </span>
               </button>
             );
@@ -165,12 +166,12 @@ export function Composer({
         </div>
 
         <div id="idea-privacy" className="privacy">
-          <Icon name="lock" className="mr-1.5 inline size-4 align-text-bottom" />
-          Free, no account. <PrivacyNotice />
+          <Icon name="lock" className="me-1.5 inline size-4 align-text-bottom" />
+          {t.free} <PrivacyNotice />
         </div>
       </div>
 
-      <button type="button" className="explore" aria-label="Explore the funds"
+      <button type="button" className="explore" aria-label={t.explore}
         onClick={() => scrollToSection("funds")}>
         <Icon name="down" />
       </button>

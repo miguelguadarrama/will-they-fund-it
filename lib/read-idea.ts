@@ -1,57 +1,43 @@
 import { findCountries } from "./countries.ts";
-import type { Org, Summary, Theme } from "./types.ts";
+import type { Locale, Messages } from "./i18n/index.ts";
+import { THEMES, type Org, type Summary } from "./types.ts";
 
-/*
- * Reads a first summary out of the user's own words, in the browser, by looking for key words.
- * It ticks off the prompts while people type, and stands in when the AI model can't be used.
- */
+type Reader = Messages["home"]["reader"];
 
-const THEME_SIGNALS: Record<Theme, RegExp> = {
-  climate: /\b(climate|greenhouse gas|carbon|emissions?|global warming|sea[- ]level)/i,
-  // An idea for a fishing village may concern housing or climate rather than food.
-  food: /\b(foods?|farm\w*|crops?|agricultur\w*|nutrition\w*|malnutrition|hunger|harvests?|livestock|fisher\w*|fishing(?!\s+(villages?|communities|community|families)\b)|seeds|kitchen gardens?|school meals?)\b/i,
-  water: /\b((rain|ground|waste|storm)?water\w*|sanitation|latrines?|boreholes?|borewells?|wells|irrigat\w*|rivers?|lakes?|aquifers?|hygiene)\b/i,
-};
-
-/** Words that may point to climate work, which the app mentions but never assumes. */
-const CLIMATE_HINT =
-  /\b(droughts?|floods?|flooding|cyclones?|hurricanes?|typhoons?|heatwaves?|erratic rain\w*|rainfall|coastal erosion|saltwater|mangroves?|glaciers?|deforestation|solar)\b/i;
-
-const ORG_SIGNALS: [Org, RegExp][] = [
-  ["producer", /\b(co-?op(erative)?s?|(farmers?|producers?|growers?|fishers?)[’']?s? (association|organi[sz]ation|union|group))\b/i],
-  ["ngo", /\b(ngos?|non-?profit|not-for-profit|charity|cbo|civil society|(community|women[’']s|youth|village|grassroots|local)[- ](based )?(group|organi[sz]ation|association)|we are an? (\w+ )?(association|foundation))\b/i],
-  ["public", /\b(we are|we work for|on behalf of|i work for)\b[^.]{0,40}\b(ministry|municipality|council|government|authority|utility|public)\b/i],
-  ["business", /\b(we are|we run|i run|our)\b[^.]{0,30}\b(company|business|start-?up|social enterprise)\b/i],
-];
-
-const GROUPS: [string, RegExp][] = [
-  ["smallholder farmers", /\b(smallholders?|small[- ]scale farmers?|farmers|farming families)\b/i],
-  ["fishing communities", /\b(fishers|fishermen|fisherfolk|fishing (communities|families|villages))\b/i],
-  ["women", /\b(women|mothers)\b/i],
-  ["young people", /\b(youth|young people|teenagers)\b/i],
-  ["children", /\b(children|pupils|schools?|students)\b/i],
-  ["Indigenous peoples", /\bindigenous\b/i],
-  ["refugees or displaced people", /\b(refugees?|displaced)\b/i],
-  ["people with disabilities", /\b(disabilit\w+|disabled)\b/i],
-  ["local communities", /\b(villages?|villagers|households|families|residents|communities)\b/i],
-];
-
-export function readIdea(text: string): Summary {
-  const themes = (Object.keys(THEME_SIGNALS) as Theme[]).filter((theme) =>
-    THEME_SIGNALS[theme].test(text),
-  );
+// Only patterns from the selected, bundled dictionary. Never compile user input.
+function compile(reader: Reader) {
+  const pattern = (source: string) => new RegExp(source, "iu");
   return {
-    themes,
-    countries: findCountries(text),
-    org: ORG_SIGNALS.find(([, pattern]) => pattern.test(text))?.[0] ?? null,
-    beneficiaries: GROUPS.filter(([, pattern]) => pattern.test(text))
-      .slice(0, 3)
-      .map(([label]) => label)
-      .join(", "),
+    themes: THEMES.map(theme => ({ theme, pattern: pattern(reader.themes[theme]) })),
+    orgs: Object.entries(reader.orgs).map(([org, source]) => ({ org: org as Org, pattern: pattern(source) })),
+    groups: reader.groups.map(group => ({ label: group.label, pattern: pattern(group.pattern) })),
+    hint: pattern(reader.hint),
   };
 }
 
-/** The word that suggests a climate link, if the text has one. */
-export function climateHint(text: string): string | null {
-  return text.match(CLIMATE_HINT)?.[0].toLowerCase() ?? null;
+const cache = new WeakMap<Reader, ReturnType<typeof compile>>();
+
+function signals(reader: Reader) {
+  const compiled = cache.get(reader) ?? compile(reader);
+  cache.set(reader, compiled);
+  return compiled;
+}
+
+/** Live prompts and the local fallback share the same language-specific keywords. */
+export function readIdea(text: string, lang: Locale, reader: Reader): Summary {
+  const { themes, orgs, groups } = signals(reader);
+  return {
+    themes: themes.filter(item => item.pattern.test(text)).map(item => item.theme),
+    countries: findCountries(text, lang),
+    org: orgs.find(item => item.pattern.test(text))?.org ?? null,
+    beneficiaries: groups.filter(item => item.pattern.test(text))
+      .slice(0, 3)
+      .map(item => item.label)
+      .join(lang === "zh" ? "、" : lang === "ar" ? "، " : ", "),
+  };
+}
+
+/** A possible link to climate work is a prompt, never an assumed theme. */
+export function climateHint(text: string, reader: Reader): string | null {
+  return text.match(signals(reader).hint)?.[0].toLowerCase() ?? null;
 }

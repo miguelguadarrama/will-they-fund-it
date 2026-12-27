@@ -1,6 +1,7 @@
 // Opt in against a running local app. The checker uses its offline fallback.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { languages, pathFor, isLocale, type Messages } from "../lib/i18n/index.ts";
 import axe from "axe-core";
 import { chromium } from "playwright-core";
 
@@ -11,7 +12,7 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   t.after(() => browser.close());
   const page = await browser.newPage({ baseURL: url.origin, reducedMotion: "reduce" });
   await page.route("**/*", (route) =>
-    route.request().method() === "POST" && new URL(route.request().url()).pathname !== "/add-fund"
+    route.request().method() === "POST" && new URL(route.request().url()).pathname.split("/").pop() !== "add-fund"
       ? route.abort() : route.continue(),
   );
   await page.addInitScript({ content: axe.source });
@@ -34,6 +35,11 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     // Test a narrow viewport and larger type with custom text spacing.
     for (const width of [320, 390, 640]) {
       await page.setViewportSize({ width, height: 800 });
+      if (state === "home") {
+        for (const name of ["Language", "How it works"]) {
+          assert.ok(await button(name).isVisible(), name + " hidden at " + width);
+        }
+      }
       const style = width === 320 ? null : await page.addStyleTag({ content: `
         html { font-size: 200% }
         * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }
@@ -169,4 +175,44 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await button("Send for review").press("Enter");
   await focused("#name[aria-invalid=true]");
   await audit("fund form errors");
+
+  await page.goto("/");
+  await button("Language").press("Enter");
+  await audit("language dialog");
+  const menu = page.getByRole("dialog");
+  assert.equal(await menu.getByRole("link").count(), 5);
+  await menu.getByRole("link", { name: "العربية" }).press("Enter");
+  await page.waitForURL("/ar");
+
+  for (const lang of Object.keys(languages)) {
+    if (!isLocale(lang) || lang === "en") continue;
+    const t: Messages = (await import(`../lib/i18n/${lang}.json`, { with: { type: "json" } })).default;
+    await page.goto(pathFor(lang));
+    assert.equal(await page.locator("html").getAttribute("lang"), lang);
+    assert.equal(await page.locator("html").getAttribute("dir"), lang === "ar" ? "rtl" : "ltr");
+    assert.ok((await page.title()).includes(t.home.title));
+    await audit(lang + " home");
+    await button(t.home.samples[1].label).press("Enter");
+    await button(t.home.check).press("Enter");
+    await focused("h1");
+    await audit(lang + " summary");
+    assert.equal(await page.locator("#org").inputValue(), "ngo");
+    await page.locator(".panel button[type=submit]").press("Enter");
+    await focused("h1");
+    await audit(lang + " results");
+    assert.ok(await page.getByRole("list", { name: t.home.result.ranking }).isVisible());
+    await button(t.home.result.restart).press("Enter");
+    await page.getByRole("link", { name: t.common.add }).press("Enter");
+    await page.waitForURL(pathFor(lang, true));
+    await button(t.form.submit).press("Enter");
+    await focused("#name[aria-invalid=true]");
+    assert.equal(await page.locator("#name-error").textContent(), t.form.error.name);
+    await audit(lang + " fund form errors");
+    await button(t.common.language).press("Enter");
+    assert.equal(await menu.locator('[hreflang="en"]').getAttribute("href"), "/add-fund");
+    await page.keyboard.press("Escape");
+    await page.locator(".brand").press("Enter");
+    await page.waitForURL(pathFor(lang));
+  }
+  assert.equal((await page.goto("/unknown-language"))?.status(), 404);
 });

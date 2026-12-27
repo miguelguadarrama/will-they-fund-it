@@ -1,12 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { NO_AI_NOTICE } from "@/lib/copy";
-import { COUNTRIES } from "@/lib/countries";
+import { format } from "@/lib/i18n";
+import { useHome, useLanguage } from "./language";
+import { countryNames } from "@/lib/countries";
 import { climateHint } from "@/lib/read-idea";
-import { ORGS, THEMES, type FundPack, type Org, type Summary } from "@/lib/types";
-
-const THEME_LABEL = { climate: "Climate", food: "Food", water: "Water" } as const;
+import { THEMES, type FundPack, type Org, type Summary } from "@/lib/types";
 
 export function SummaryForm({
   text,
@@ -29,31 +28,34 @@ export function SummaryForm({
   onEdit: () => void;
   onSubmit: () => void;
 }) {
+  const { lang, t } = useLanguage();
+  const { summary: s, fallback, reader } = useHome();
+  const names = countryNames(lang);
   const [error, setError] = useState(false);
   const countrySelect = useRef<HTMLSelectElement>(null);
   const firstFund = useRef<HTMLInputElement>(null);
 
-  const hint = !text || summary.themes.includes("climate") ? null : climateHint(text);
+  const hint = !text || summary.themes.includes("climate") ? null : climateHint(text, reader);
   const update = (change: Partial<Summary>) => onSummary({ ...summary, ...change });
   const allSelected = selected.length === funds.length;
 
   return (
     <section className="step">
       <h1 data-step-heading tabIndex={-1} className="display">
-        Did we get this right?
+        {s.title}
       </h1>
-      <p className="mt-3 text-lg text-soft">Correct anything that’s wrong. The check uses these details.</p>
+      <p className="mt-3 text-lg text-soft">{s.detail}</p>
       {!ai && (
-        <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">{NO_AI_NOTICE} Please look over each answer.</p>
+        <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">{fallback} {s.review}</p>
       )}
 
       {text && (
         <>
-          <blockquote className="mt-6 border-l-3 border-line pl-4 text-soft">
-            <p className="line-clamp-3 whitespace-pre-line">{text}</p>
+          <blockquote className="mt-6 border-s-3 border-line ps-4 text-soft">
+            <p dir="auto" className="line-clamp-3 whitespace-pre-line">{text}</p>
           </blockquote>
-          <button type="button" className="btn-quiet mt-1 ml-4" onClick={onEdit}>
-            Edit your text
+          <button type="button" className="btn-quiet mt-1 ms-4" onClick={onEdit}>
+            {s.edit}
           </button>
         </>
       )}
@@ -73,7 +75,7 @@ export function SummaryForm({
       >
         <div className="grid gap-7 md:grid-cols-2">
           <fieldset>
-            <legend className="font-bold">What is it about?</legend>
+            <legend className="font-bold">{s.topic}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {THEMES.map((theme) => (
                 <label key={theme} className="choice grow justify-center max-sm:gap-1.5 max-sm:px-2 max-sm:text-sm">
@@ -88,26 +90,25 @@ export function SummaryForm({
                       })
                     }
                   />
-                  {THEME_LABEL[theme]}
+                  {t.themes[theme]}
                 </label>
               ))}
             </div>
             {!summary.themes.length && (
               <p className="mt-2 text-base text-soft">
-                We didn’t find a climate, food or water theme. If there isn’t one, leave these empty.
+                {s.none}
               </p>
             )}
             {hint && (
               <p className="mt-2 text-base text-soft">
-                You mention “{hint}”. That can be climate work, but only choose Climate if dealing
-                with climate change is a real aim of your idea.
+                {format(s.hint, { term: hint })}
               </p>
             )}
           </fieldset>
 
           <div>
             <label htmlFor="country" className="font-bold">
-              Where is it?
+              {s.where}
             </label>
             <select
               ref={countrySelect}
@@ -121,22 +122,22 @@ export function SummaryForm({
                 update({ countries: [...summary.countries, country] });
               }}
             >
-              <option value="">{summary.countries.length ? "Add another country" : "Choose a country"}</option>
-              {COUNTRIES.filter((c) => !summary.countries.includes(c)).map((country) => (
-                <option key={country}>{country}</option>
+              <option value="">{summary.countries.length ? s.another : s.choose}</option>
+              {Object.keys(names).filter((c) => !summary.countries.includes(c)).map((country) => (
+                <option key={country} value={country}>{names[country]}</option>
               ))}
             </select>
             <p id="selected-countries" role="status" className="sr-only">
-              {summary.countries.length ? `Selected: ${summary.countries.join(", ")}` : "No countries selected."}
+              {summary.countries.length ? format(s.selected, { list: new Intl.ListFormat(lang).format(summary.countries.map(c => names[c])) }) : s.empty}
             </p>
             {summary.countries.length > 0 && (
               <ul role="list" className="mt-2 flex flex-wrap gap-2">
                 {summary.countries.map((country) => (
-                  <li key={country} className="inline-flex items-center rounded-lg border border-accent bg-accent-wash pl-3.5">
-                    {country}
+                  <li key={country} className="inline-flex items-center rounded-lg border border-accent bg-accent-wash ps-3.5">
+                    {names[country]}
                     <button
                       type="button"
-                      aria-label={`Remove ${country}`}
+                      aria-label={format(s.remove, { name: names[country] })}
                       className="grid size-11 shrink-0 place-items-center rounded-lg text-xl leading-none hover:text-missing"
                       onClick={() => {
                         update({ countries: summary.countries.filter((c) => c !== country) });
@@ -155,7 +156,7 @@ export function SummaryForm({
         <div className="grid gap-7 md:grid-cols-2">
           <div>
             <label htmlFor="org" className="font-bold">
-              What kind of organisation are you?
+              {s.org}
             </label>
             <select
               id="org"
@@ -163,8 +164,8 @@ export function SummaryForm({
               value={summary.org ?? ""}
               onChange={(event) => update({ org: (event.target.value || null) as Org | null })}
             >
-              <option value="">Not sure or something else</option>
-              {Object.entries(ORGS).map(([value, label]) => (
+              <option value="">{s.unknown}</option>
+              {Object.entries(t.orgs).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -173,10 +174,10 @@ export function SummaryForm({
           </div>
           <div>
             <label htmlFor="beneficiaries" className="font-bold">
-              Who benefits?
+              {s.benefit}
             </label>
             <input
-              id="beneficiaries"
+              id="beneficiaries" dir="auto"
               className="field mt-2"
               maxLength={120}
               autoComplete="off"
@@ -188,10 +189,10 @@ export function SummaryForm({
 
         <fieldset className="border-t border-line pt-6" aria-invalid={error}
           aria-describedby={error ? "funds-error" : undefined}>
-          <legend className="sr-only">Funds to check</legend>
+          <legend className="sr-only">{s.funds}</legend>
           <div className="flex flex-wrap items-center justify-between gap-x-4">
             <p aria-hidden className="font-bold">
-              Funds to check
+              {s.funds}
             </p>
             <button
               type="button"
@@ -201,12 +202,12 @@ export function SummaryForm({
                 onSelected(allSelected ? [] : funds.map((f) => f.id));
               }}
             >
-              {allSelected ? "Clear all" : "Select all"}
+              {allSelected ? s.clear : s.all}
             </button>
           </div>
           {error && (
             <p id="funds-error" role="alert" className="mb-3 font-semibold text-missing">
-              Choose at least one fund to check.
+              {s.error}
             </p>
           )}
           <div className="mt-1 grid gap-2 sm:grid-cols-2">
@@ -225,7 +226,7 @@ export function SummaryForm({
                     );
                   }}
                 />
-                {fund.name}
+                <bdi lang="en">{fund.name}</bdi>
               </label>
             ))}
           </div>
@@ -233,7 +234,7 @@ export function SummaryForm({
 
         <div>
           <button type="submit" className="btn w-full sm:w-auto">
-            {selected.length === 1 ? "Check 1 fund" : selected.length ? `Check ${selected.length} funds` : "Check funds"}
+            {selected.length === 1 ? s.one : selected.length ? format(s.count, { n: selected.length.toLocaleString(lang) }) : s.check}
           </button>
         </div>
       </form>

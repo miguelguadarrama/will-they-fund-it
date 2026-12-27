@@ -1,46 +1,42 @@
 "use client";
 
 import { useState } from "react";
-import { NO_AI_NOTICE, RESULT_LABEL } from "@/lib/copy";
-import { ORGS, type FundResult, type Outcome, type Route, type Status, type Summary } from "@/lib/types";
+import { format } from "@/lib/i18n";
+import { useHome, useLanguage } from "./language";
+import type { FundResult, Outcome, Summary } from "@/lib/types";
+import { countryNames } from "@/lib/countries";
+import { Emphasis } from "./emphasis";
 import { Icon } from "./icon";
 import { scrollToSection } from "./scroll";
 import { StatusIcon } from "./status-icon";
 
-const OUTCOME: Record<Outcome, { order: number; label: string; short?: string; style: string }> = {
-  "could-fit": { order: 0, label: "Could fit directly", short: "Could fit", style: "bg-met-wash text-met" },
-  "with-partner": { order: 1, label: "Could fit with a partner", short: "With a partner", style: "bg-water-wash text-water" },
-  unclear: { order: 2, label: "Not clear yet", style: "bg-unclear-wash text-unclear" },
-  closed: { order: 3, label: "Call closed", style: "bg-page text-soft" },
-  "no-fit": { order: 4, label: "Doesn’t fit", style: "bg-missing-wash text-missing" },
+const OUTCOME: Record<Outcome, { order: number; style: string }> = {
+  "could-fit": { order: 0, style: "bg-met-wash text-met" },
+  "with-partner": { order: 1, style: "bg-water-wash text-water" },
+  unclear: { order: 2, style: "bg-unclear-wash text-unclear" },
+  closed: { order: 3, style: "bg-page text-soft" },
+  "no-fit": { order: 4, style: "bg-missing-wash text-missing" },
 };
 
-const ROUTE: Record<Route, string> = {
-  direct: "Direct application route",
-  partner: "Through a partner",
-  delivery: "As a delivery partner",
-  no: "Your kind of organisation isn’t listed",
-  unclear: "Who can apply varies",
-};
-
-const STATUS: Record<Status, string> = { met: "Met", unclear: "Unclear", missing: "Missing" };
-
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const LIST = new Intl.ListFormat("en-GB", { type: "conjunction" });
-
-function headline(results: FundResult[], fitCount: number) {
-  if (fitCount) {
-    return <>{results.length === 1 ? "This fund" : `${fitCount} of ${results.length} funds`} <em className="text-accent">could fit</em></>;
+function Headline({ results, count }: { results: FundResult[]; count: number }) {
+  const { lang } = useLanguage();
+  const { result: r } = useHome();
+  if (count) {
+    const title = results.length === 1 ? r.single : format(r.multiple, {
+      n: count.toLocaleString(lang), total: results.length.toLocaleString(lang),
+    });
+    return <Emphasis text={title} />;
   }
-  if (results.some((r) => r.outcome === "unclear")) return "No clear fit yet";
-  if (results.some((r) => r.outcome === "closed")) {
-    return results.length === 1 ? "This call is closed" : "No current fit among these funds";
-  }
-  return results.length === 1 ? "This fund doesn’t fit" : "None of these funds fit";
+  if (results.some(result => result.outcome === "unclear")) return r.unclear;
+  if (results.some(result => result.outcome === "closed")) return results.length === 1 ? r.closed : r.now;
+  return results.length === 1 ? r.no : r.none;
 }
 
 function OutcomeBadge({ outcome, compact }: { outcome: Outcome; compact?: boolean }) {
-  const { label, short, style } = OUTCOME[outcome];
+  const home = useHome();
+  const label = home.outcome[outcome];
+  const short = outcome === "could-fit" ? home.direct : outcome === "with-partner" ? home.partner : null;
+  const { style } = OUTCOME[outcome];
   return (
     <span className={`outcome ${style}`}>
       {outcome === "closed" ? <Icon name="clock" className="size-4" />
@@ -56,11 +52,12 @@ function OutcomeBadge({ outcome, compact }: { outcome: Outcome; compact?: boolea
   );
 }
 
-function preview({ fund, checks, outcome }: FundResult) {
+function Preview({ result: { fund, checks, outcome } }: { result: FundResult }) {
+  const home = useHome();
   if (outcome !== "no-fit" && outcome !== "unclear") return fund.call.text;
   const status = outcome === "no-fit" ? "missing" : "unclear";
   const reasons = checks.flatMap((check) => check.status === status && check.hint ? [check.hint] : []);
-  if (fund.call.status === "closed") reasons.push("Call closed");
+  if (fund.call.status === "closed") reasons.push(home.outcome.closed);
   return reasons.slice(0, 2).join(" · ");
 }
 
@@ -83,10 +80,14 @@ export function Results({
   const ordered = [...results].sort((a, b) => OUTCOME[a.outcome].order - OUTCOME[b.outcome].order);
   const fits = ordered.filter((r) => r.outcome === "could-fit" || r.outcome === "with-partner");
   const [expanded, setExpanded] = useState<Map<string, "open" | "jump">>(() => new Map(fits.map((r) => [r.fund.id, "open"])));
+  const { lang, t } = useLanguage();
+  const { result: r, fallback } = useHome();
+  const names = countryNames(lang);
+  const list = new Intl.ListFormat(lang);
   const details = [
-    summary.themes.length ? summary.themes.join(", ") : "no climate, food or water theme",
-    summary.countries.join(", ") || "no country given",
-    summary.org ? ORGS[summary.org] : "organisation not given",
+    summary.themes.length ? list.format(summary.themes.map(theme => t.themes[theme])) : r.noTheme,
+    list.format(summary.countries.map(c => names[c])) || r.noCountry,
+    summary.org ? t.orgs[summary.org] : r.noOrg,
     summary.beneficiaries,
   ].filter(Boolean);
 
@@ -102,27 +103,27 @@ export function Results({
   return (
     <section id="overview" tabIndex={-1} className="step max-w-[64rem] scroll-mt-24">
       <h1 data-step-heading tabIndex={-1} className="display">
-        {headline(ordered, fits.length)}
+        <Headline results={ordered} count={fits.length} />
       </h1>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
         <p className="text-soft first-letter:uppercase">{details.join(" · ")}</p>
         <div className="flex flex-wrap gap-x-5 text-sm">
-          <button type="button" className="btn-quiet" onClick={onEditSummary}>Change details</button>
-          <button type="button" className="btn-quiet" onClick={onRestart}>Start again</button>
+          <button type="button" className="btn-quiet" onClick={onEditSummary}>{r.change}</button>
+          <button type="button" className="btn-quiet" onClick={onRestart}>{r.restart}</button>
         </div>
       </div>
       {shortened && (
         <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">
-          We checked only the first part of your document. Use “Change details” to add anything we missed.
+          {r.short}
         </p>
       )}
       {keyWordsOnly && (
         <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">
-          {NO_AI_NOTICE} Use “Change details” to correct anything it got wrong.
+          {fallback} {r.correct}
         </p>
       )}
 
-      <ol role="list" aria-label="Funds by fit" className="fund-overview">
+      <ol role="list" aria-label={r.ranking} className="fund-overview">
         {ordered.map((result, index) => (
           <li key={result.fund.id} style={{ animationDelay: `${Math.min(index, 7) * 45}ms` }}>
             <button type="button" className="fund-jump group" aria-controls={`details-${result.fund.id}`}
@@ -135,15 +136,15 @@ export function Results({
                 <OutcomeBadge outcome={result.outcome} compact />
                 <Icon name="down" className="size-4 text-accent motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5" />
               </span>
-              <span className="mt-3 text-lg leading-snug font-semibold tracking-tight max-[38rem]:mt-2 max-[38rem]:text-[0.95rem]">{result.fund.name}</span>
-              <span className="mt-1 text-sm text-soft max-[38rem]:hidden">{preview(result)}</span>
+              <span className="mt-3 text-lg leading-snug font-semibold tracking-tight max-[38rem]:mt-2 max-[38rem]:text-[0.95rem]"><bdi lang="en">{result.fund.name}</bdi></span>
+              <span className="mt-1 text-sm text-soft max-[38rem]:hidden"><Preview result={result} /></span>
             </button>
           </li>
         ))}
       </ol>
-      <p className="mt-4 text-sm text-soft">{RESULT_LABEL}</p>
+      <p className="mt-4 text-sm text-soft">{r.label}</p>
 
-      <h2 className="display mt-10 text-[2rem]">Fund details</h2>
+      <h2 className="display mt-10 text-[2rem]">{r.details}</h2>
       <ol role="list" className="mt-5 space-y-4">
         {ordered.map((result) => (
           <FundCard key={result.fund.id} result={result} fits={fits} state={expanded.get(result.fund.id)}
@@ -166,14 +167,14 @@ function FundCard({ result, fits, state, onToggle }: {
     <li className="rounded-2xl border border-line bg-card shadow-panel">
       <h3>
         <button type="button" id={`fund-${fund.id}`} aria-expanded={open} aria-controls={`details-${fund.id}`}
-          onClick={onToggle} className="group flex w-full scroll-mt-6 items-center gap-3 rounded-2xl p-5 text-left sm:gap-5 sm:px-7 sm:py-6">
+          onClick={onToggle} className="group flex w-full scroll-mt-6 items-center gap-3 rounded-2xl p-5 text-start sm:gap-5 sm:px-7 sm:py-6">
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-              <span className="text-xl leading-snug font-semibold tracking-tight">{fund.name}</span>
+              <span className="text-xl leading-snug font-semibold tracking-tight"><bdi lang="en">{fund.name}</bdi></span>
               <OutcomeBadge outcome={outcome} />
             </span>
             <span className="fund-preview" aria-hidden={open}>
-              <span className="overflow-hidden text-sm text-soft"><span className="block pt-2">{preview(result)}</span></span>
+              <span className="overflow-hidden text-sm text-soft"><span className="block pt-2"><Preview result={result} /></span></span>
             </span>
           </span>
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-page text-accent group-hover:bg-accent-wash">
@@ -191,18 +192,23 @@ function FundCard({ result, fits, state, onToggle }: {
 }
 
 function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] }) {
+  const { lang } = useLanguage();
+  const { route, result: r, status } = useHome();
   const { fund, checks } = result;
+  const date = new Date(fund.lastChecked).toLocaleDateString(lang === "en" ? "en-GB" : lang, {
+    dateStyle: "long", timeZone: "UTC",
+  });
   return (
     <div className="px-5 pb-4 sm:px-7">
       <div className="rounded-xl bg-page px-4 py-3">
-        <p className="font-medium">{ROUTE[result.route]}</p>
+        <p className="font-medium">{route[result.route]}</p>
         <p className="mt-1 text-soft">
           <span className={fund.call.status === "closed" ? "font-semibold text-ink" : undefined}>
             {fund.call.text}
           </span>
-          {" "}<Source href={fund.call.source} label={`Call details for ${fund.name}`} />
+          {" "}<Source href={fund.call.source} label={format(r.call, { name: fund.name })} />
           {fund.size && (
-            <> · {fund.size.text} <Source href={fund.size.source} label={`Funding amount for ${fund.name}`} /></>
+            <> · {fund.size.text} <Source href={fund.size.source} label={format(r.amount, { name: fund.name })} /></>
           )}
         </p>
       </div>
@@ -216,15 +222,15 @@ function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] 
               <StatusIcon status={check.status} className="mt-1.5 size-4" />
               <span>
                 {check.label}
-                <span className="block text-base font-normal text-soft">{STATUS[check.status]}</span>
+                <span className="block text-base font-normal text-soft">{status[check.status]}</span>
               </span>
             </dt>
-            <dd className="pl-6 sm:pl-0">
+            <dd className="ps-6 sm:ps-0">
               {check.text}{" "}
               <Source href={check.source} label={`${check.label}, ${fund.name}`} />
               {check.needs && (
                 <p className="mt-1">
-                  <span className="font-semibold">What would need to be true: </span>
+                  <span className="font-semibold">{r.needs} </span>
                   {check.needs}
                 </p>
               )}
@@ -236,23 +242,23 @@ function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] 
       {result.outcome === "no-fit" || result.outcome === "closed" ? (
         fits.length > 0 && (
           <p className="border-t border-line pt-4">
-            <span className="font-semibold">Look at instead: </span>
-            {LIST.format(fits.map((fit) => fit.fund.name))}
+            <span className="font-semibold">{r.instead} </span>
+            {new Intl.ListFormat(lang).format(fits.map((fit) => fit.fund.name))}
           </p>
         )
       ) : (
         <details className="border-t border-line pt-3">
           <summary className="min-h-11 py-2 font-semibold text-accent">
-            {fund.criteria.length === 1 ? "1 more thing" : `${fund.criteria.length} more things`} to check yourself
-            <span className="sr-only"> for {fund.name}</span>
+            {format(r.criteria, { n: fund.criteria.length.toLocaleString(lang) })}
+            <span className="sr-only"> · <bdi lang="en">{fund.name}</bdi></span>
           </summary>
-          <p className="text-base text-soft">This check can’t judge these from your description.</p>
+          <p className="text-base text-soft">{r.cannot}</p>
           <ul role="list" className="mt-2 space-y-2">
             {fund.criteria.map((criterion) => (
               <li key={criterion.text} className="flex items-start gap-2">
                 <StatusIcon status="unclear" className="mt-1.5 size-4" />
                 <span>
-                  {criterion.text}. <Source href={criterion.source} label={`${criterion.text}, ${fund.name}`} />
+                  {criterion.text} <Source href={criterion.source} label={`${criterion.text}, ${fund.name}`} />
                 </span>
               </li>
             ))}
@@ -261,12 +267,12 @@ function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] 
       )}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 border-t border-line pt-2 text-sm">
         <a href={fund.url} target="_blank" rel="noreferrer" className="btn-quiet gap-1">
-          Fund website <Icon name="external" className="size-4" />
-          <span className="sr-only"> for {fund.name} (opens in a new tab)</span>
+          {r.site} <Icon name="external" className="size-4" />
+          <span className="sr-only"> · <bdi lang="en">{fund.name}</bdi> {r.tab}</span>
         </a>
-        <span className="text-soft">Sources checked {DATE.format(new Date(fund.lastChecked))}</span>
-        <button type="button" className="btn-quiet gap-1 sm:ml-auto" onClick={() => scrollToSection("overview")}>
-          Back to overview <Icon name="up" className="size-4" />
+        <span className="text-soft">{format(r.date, { date })}</span>
+        <button type="button" className="btn-quiet gap-1 sm:ms-auto" onClick={() => scrollToSection("overview")}>
+          {r.back} <Icon name="up" className="size-4" />
         </button>
       </div>
     </div>
@@ -274,9 +280,10 @@ function FundDetails({ result, fits }: { result: FundResult; fits: FundResult[] 
 }
 
 function Source({ href, label }: { href: string; label: string }) {
+  const { result: r } = useHome();
   return (
     <a href={href} target="_blank" rel="noreferrer" className="link text-sm">
-      Source<span className="sr-only">: {label} (opens in a new tab)</span>
+      {r.source}<span className="sr-only">: {label} {r.tab}</span>
     </a>
   );
 }

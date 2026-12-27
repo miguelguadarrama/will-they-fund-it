@@ -18,23 +18,14 @@ export type Submission = {
 };
 
 export type Field = keyof Submission | "authority";
-export type Errors = Partial<Record<Field, string>>;
+export type Errors = Partial<Record<Field, "invalid" | "past" | "limit">>;
 /** The form as typed, so nothing is lost when something needs fixing. */
 export type Values = Partial<Record<Field, string | string[]>>;
 
 export const SUBMISSION_THEMES = [...THEMES, "other"] as const;
 
-export const APPLICANTS: Record<string, string> = {
-  ...ORGS,
-  partner: "Only through an accredited or partner organisation",
-};
-
-export const CALLS: Record<string, string> = {
-  open: "Open now, with a closing date",
-  rolling: "Open all year",
-  closed: "Closed for now",
-  varies: "It varies by country or programme",
-};
+const APPLICANTS = [...ORGS, "partner"];
+const CALLS = ["open", "rolling", "closed", "varies"];
 
 export const LIMITS = {
   name: 120,
@@ -81,7 +72,7 @@ export function parseSubmission(
     allowed.filter((option) => form.getAll(field).includes(option));
 
   const themes = list("themes", SUBMISSION_THEMES);
-  const applicants = list("applicants", Object.keys(APPLICANTS));
+  const applicants = list("applicants", APPLICANTS);
   const values: Values = {
     name: text("name"),
     description: text("description"),
@@ -102,36 +93,35 @@ export function parseSubmission(
   const errors: Errors = {};
   const website = publicUrl(text("website_url"));
   const guidance = publicUrl(text("guidance_url"));
-  const badUrl = "Enter a public web address, like https://www.yourfund.org.";
 
-  if (text("name").length < 2) errors.name = "Enter the fund’s name.";
-  if (text("description").length < 20) errors.description = "Describe the fund in a sentence or two.";
-  if (!themes.length) errors.themes = "Choose at least one theme.";
-  if (themes.includes("other") && !text("other_theme")) errors.other_theme = "Tell us the other theme.";
-  if (!website) errors.website_url = badUrl;
-  if (!guidance) errors.guidance_url = "Enter the public web address of the page or document with your rules.";
-  if (text("regions").length < 2) errors.regions = "Tell us where you fund ideas.";
-  if (!applicants.length) errors.applicants = "Choose at least one.";
-  if (!Object.hasOwn(CALLS, text("call_status"))) errors.call_status = "Choose the option that fits best.";
+  if (text("name").length < 2) errors.name = "invalid";
+  if (text("description").length < 20) errors.description = "invalid";
+  if (!themes.length) errors.themes = "invalid";
+  if (themes.includes("other") && !text("other_theme")) errors.other_theme = "invalid";
+  if (!website) errors.website_url = "invalid";
+  if (!guidance) errors.guidance_url = "invalid";
+  if (text("regions").length < 2) errors.regions = "invalid";
+  if (!applicants.length) errors.applicants = "invalid";
+  if (!CALLS.includes(text("call_status"))) errors.call_status = "invalid";
   if (text("call_status") === "open") {
     const date = text("closes_on");
     // A day of slack, so "today" works in every time zone.
     const earliest = new Date(today.getTime() - 86_400_000).toISOString().slice(0, 10);
     const parsed = new Date(date);
     if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
-      errors.closes_on = "Enter the closing date.";
+      errors.closes_on = "invalid";
     } else if (date < earliest) {
-      errors.closes_on = "This date has passed. Enter a later one, or choose “Closed for now”.";
+      errors.closes_on = "past";
     }
   }
-  if (text("contact_name").length < 2) errors.contact_name = "Enter your name.";
+  if (text("contact_name").length < 2) errors.contact_name = "invalid";
   if (!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(text("contact_email"))) {
-    errors.contact_email = "Enter an email address, like name@yourfund.org.";
+    errors.contact_email = "invalid";
   }
-  if (text("authority") !== "yes") errors.authority = "Only someone who can speak for the fund can add it.";
+  if (text("authority") !== "yes") errors.authority = "invalid";
 
   for (const [field, max] of Object.entries(LIMITS) as [keyof typeof LIMITS, number][]) {
-    if (text(field).length > max) errors[field] = `Keep this under ${max} characters.`;
+    if (text(field).length > max) errors[field] = "limit";
   }
 
   if (Object.keys(errors).length) return { values, errors, submission: null };

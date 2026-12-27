@@ -32,6 +32,8 @@ I built this independently. The app offers an initial check, and each fund makes
 
 I wanted people to be able to describe their work in the language they use every day. Amazon Nova 2 Lite on Amazon Bedrock turns that description into an editable summary. I tested the live app with ideas written in English and Spanish.
 
+The checker and fund directory are available in Arabic, Chinese, English, French, Russian and Spanish. Next.js builds each language version ahead of time, so reading the site in another language requires no extra AI calls.
+
 I also wanted to be able to explain every result. Once the summary is ready, [a set of rules](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/lib/check.ts) compares the project’s themes, country and applicant type with each fund’s criteria. That means I can trace a result back to the rule behind it and update the rule when the guidance changes.
 
 I built the app with Next.js and TypeScript and deployed it on AWS Amplify Gen 3. The Amplify skill in the Agent Toolkit for AWS helped me [review how the app handles database access](https://github.com/miguelguadarrama/will-they-fund-it/blob/main/docs/amplify.md). I kept published fund listings open for anyone to read and moved the work of recording new listing requests and tracking daily AI usage to the server.
@@ -44,7 +46,7 @@ If you’re building a tool that recommends something, test what happens when no
 
 [Amplify Basic](https://aws.amazon.com/amplify/pricing/) covers hosting and the database for $0 a month within its allowances. Amazon Bedrock is billed separately. At [AWS’s published Nova 2 Lite rates](https://aws.amazon.com/blogs/big-data/build-rag-ready-indexes-from-amazon-s3-with-amazon-opensearch-intelligent-ingestion/), I estimate that 1,000 summaries would cost about **$0.55** in model usage, assuming an average of 1,000 input tokens and 100 output tokens per request.
 
-To keep the app free for visitors, I limit AI requests to 200 attempts a day per environment. If the limit is reached or the model is unavailable, the browser uses English keywords to suggest a summary. People can still edit the details and finish their check.
+To keep the app free for visitors, I limit AI requests to 200 attempts a day per environment. If the limit is reached or the model is unavailable, the browser uses keywords in the selected language to suggest a summary. People can still edit the details and finish their check.
 
 ## What comes next
 

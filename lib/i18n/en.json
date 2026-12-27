@@ -1,0 +1,317 @@
+{
+  "common": {
+    "language": "Language",
+    "switchWarning": "Changing language starts a new page. Your entries will be lost. Continue?",
+    "skip": "Skip to main content",
+    "funds": "Funds we check",
+    "how": "How it works",
+    "describe": "Describe your idea or upload a document",
+    "include": "Include the problem, the country, who benefits and your organisation.",
+    "review": "Review your details",
+    "reviewHelp": "For typed ideas, correct the summary and choose funds. Documents go straight to results for all funds.",
+    "compare": "Compare the results",
+    "compareHelp": "See where your idea fits, what’s missing and where to find the published rules.",
+    "close": "Close",
+    "privacy": "We send the text of your idea to an AI model. We don’t save your idea or file.",
+    "terms": "Privacy & terms",
+    "policy": "Privacy policy",
+    "document": "We extract the text and discard our copy of the file. Your original stays on your device.",
+    "ai": "The AI model runs on Amazon Bedrock and picks out the theme, country, organisation and who benefits. AWS may process the text in another country.",
+    "sensitive": "Remove sensitive details before you submit.",
+    "use": "Terms of use",
+    "termsBody": "This app gives you an initial check. Each fund decides who qualifies. Review the fund’s published rules before you apply.",
+    "adding": "Adding a fund",
+    "store": "If you submit a fund for review, we store the listing and your contact details so we can review it and follow up. Your contact details stay private.",
+    "footer": "Independent and free. Not connected to or endorsed by any fund. Every rule links to the published page it came from.",
+    "top": "Back to top",
+    "add": "Add your fund",
+    "themes": {
+      "climate": "Climate",
+      "food": "Food",
+      "water": "Water"
+    },
+    "orgs": {
+      "ngo": "NGO or community group",
+      "producer": "Farmer or producer organisation",
+      "public": "Government or public body",
+      "business": "Business"
+    }
+  },
+  "home": {
+    "title": "A free first check for climate, food and water ideas",
+    "intro": "Which funds fit *your idea?*",
+    "description": "Check your climate, food or water idea against major international funds.",
+    "label": "Describe your idea in your own words",
+    "length": "{min}–{max} characters",
+    "short": "Enter at least {min} characters",
+    "problem": "The problem",
+    "country": "The country",
+    "benefit": "Who benefits",
+    "who": "Who you are",
+    "included": "included",
+    "reading": "Reading your idea…",
+    "check": "Check my idea",
+    "try": "Try an example",
+    "free": "Free, no account.",
+    "explore": "Explore the funds",
+    "fallback": "The AI reader isn’t available right now, so we used a simpler one that only looks for key words.",
+    "upload": {
+      "title": "Upload a document",
+      "open": "Upload",
+      "checking": "Checking your document",
+      "send": "We send the text to an AI model.",
+      "all": "You’ll see results for all funds and can correct the details afterwards.",
+      "files": "PDF, Word (.docx), TXT or Markdown · Up to 10 MB",
+      "limit": "We check up to the first {max} characters. Remove sensitive details first.",
+      "agree": "I’ve read and agree to these terms.",
+      "submit": "Check document",
+      "done": "Document read",
+      "read": "Reading your document…",
+      "local": "Your file stays on this device.",
+      "process": "Processing your idea…",
+      "next": "Next up, checking your idea",
+      "detail": "We pick out the key details of your idea and check them against each fund’s rules.",
+      "short": "That document has too little text. Choose a file with at least a sentence or two.",
+      "format": "Choose a PDF, Word (.docx) or text file.",
+      "large": "That file is over 10 MB. Choose a smaller one, or paste the text instead.",
+      "empty": "We couldn’t find any text in that file. If it’s a scan, type or paste your idea instead.",
+      "broken": "We couldn’t open that file. It may be damaged or need a password. Try another, or paste the text instead."
+    },
+    "summary": {
+      "title": "Did we get this right?",
+      "detail": "Correct anything that’s wrong. The check uses these details.",
+      "review": "Please look over each answer.",
+      "edit": "Edit your text",
+      "topic": "What is it about?",
+      "none": "We didn’t find a climate, food or water theme. If there isn’t one, leave these empty.",
+      "hint": "You mention “{term}”. Only choose Climate if addressing climate change is a real aim of your idea.",
+      "where": "Where is it?",
+      "another": "Add another country",
+      "choose": "Choose a country",
+      "selected": "Selected: {list}",
+      "empty": "No countries selected.",
+      "remove": "Remove {name}",
+      "org": "What kind of organisation are you?",
+      "unknown": "Not sure or something else",
+      "benefit": "Who benefits?",
+      "funds": "Funds to check",
+      "clear": "Clear all",
+      "all": "Select all",
+      "error": "Choose at least one fund to check.",
+      "check": "Check funds",
+      "one": "Check 1 fund",
+      "count": "Check {n} funds"
+    },
+    "outcome": {
+      "could-fit": "Could fit directly",
+      "with-partner": "Could fit with a partner",
+      "unclear": "Not clear yet",
+      "closed": "Call closed",
+      "no-fit": "Doesn’t fit"
+    },
+    "direct": "Could fit",
+    "partner": "With a partner",
+    "route": {
+      "direct": "Direct application route",
+      "partner": "Through a partner",
+      "delivery": "As a delivery partner",
+      "no": "Your kind of organisation isn’t listed",
+      "unclear": "Who can apply varies"
+    },
+    "status": {
+      "met": "Met",
+      "unclear": "Unclear",
+      "missing": "Missing"
+    },
+    "result": {
+      "single": "This fund *could fit*",
+      "multiple": "{n} of {total} funds *could fit*",
+      "unclear": "No clear fit yet",
+      "closed": "This call is closed",
+      "now": "No current fit among these funds",
+      "no": "This fund doesn’t fit",
+      "none": "None of these funds fit",
+      "noTheme": "no climate, food or water theme",
+      "noCountry": "no country given",
+      "noOrg": "organisation not given",
+      "change": "Change details",
+      "restart": "Start again",
+      "short": "We checked only the first part of your document. Use “Change details” to add anything we missed.",
+      "correct": "Use “Change details” to correct anything it got wrong.",
+      "ranking": "Funds by fit",
+      "label": "Automated initial check. Not an official assessment or a funding decision.",
+      "details": "Fund details",
+      "call": "Call details for {name}",
+      "amount": "Funding amount for {name}",
+      "needs": "What would need to be true:",
+      "instead": "Look at instead:",
+      "criteria": "Things to check yourself ({n})",
+      "cannot": "This check can’t judge these from your description.",
+      "site": "Fund website",
+      "tab": "(opens in a new tab)",
+      "date": "Sources checked {date}",
+      "back": "Back to overview",
+      "source": "Source"
+    },
+    "checks": {
+      "theme": "Theme",
+      "clarify": "Clarify the link to {themes}",
+      "focus": "Needs a focus on {themes}",
+      "place": "Place",
+      "add": "Add a country",
+      "where": "Tell us where you’d carry out your idea.",
+      "outside": "Outside the funding area",
+      "some": "Some countries are outside the funding area",
+      "excluded": "That leaves out {list}.",
+      "eligible": "You’d need to carry out your idea in an eligible country.",
+      "other": "The work in {list} would need other funding.",
+      "who": "Who can apply",
+      "unlisted": "Organisation type not listed",
+      "verify": "Check who can apply"
+    },
+    "samples": [
+      {
+        "label": "Rainwater tanks, Kenya",
+        "text": "We are a small community group in Kitui, Kenya. During the dry season, girls walk for hours to collect water and miss school. We want to build rainwater tanks at 12 primary schools and train parents to look after them."
+      },
+      {
+        "label": "Hardier crops, Nepal",
+        "text": "We are a local NGO working with smallholder farmers in western Nepal. Climate change is making the monsoon less predictable and harvests are failing. We want to help 400 families, mostly led by women, switch to hardier crops and store seeds."
+      },
+      {
+        "label": "Mangroves, Fiji",
+        "text": "Our youth group in Fiji wants to replant mangroves along 5 km of coast. Rising seas and stronger storms linked to climate change are damaging homes in three fishing villages. We are a registered community organisation."
+      },
+      {
+        "label": "Youth theatre, Peru",
+        "text": "We are a non-profit in Lima, Peru. We want to run a free theatre programme for teenagers from low-income neighbourhoods so they have somewhere safe to go after school and can build confidence."
+      }
+    ],
+    "reader": {
+      "themes": {
+        "climate": "\\b(climate|greenhouse gas|carbon|emissions?|global warming|sea[- ]level)",
+        "food": "\\b(foods?|farm\\w*|crops?|agricultur\\w*|nutrition\\w*|malnutrition|hunger|harvests?|livestock|fisher\\w*|fishing(?!\\s+(villages?|communities|community|families)\\b)|seeds|kitchen gardens?|school meals?)\\b",
+        "water": "\\b((rain|ground|waste|storm)?water\\w*|sanitation|latrines?|boreholes?|borewells?|wells|irrigat\\w*|rivers?|lakes?|aquifers?|hygiene)\\b"
+      },
+      "hint": "\\b(droughts?|floods?|flooding|cyclones?|hurricanes?|typhoons?|heatwaves?|erratic rain\\w*|rainfall|coastal erosion|saltwater|mangroves?|glaciers?|deforestation|solar)\\b",
+      "orgs": {
+        "producer": "\\b(co-?op(erative)?s?|(farmers?|producers?|growers?|fishers?)[’']?s? (association|organi[sz]ation|union|group))\\b",
+        "ngo": "\\b(ngos?|non-?profit|not-for-profit|charity|cbo|civil society|(community|women[’']s|youth|village|grassroots|local)[- ](based )?(group|organi[sz]ation|association)|we are an? (\\w+ )?(association|foundation))\\b",
+        "public": "\\b(we are|we work for|on behalf of|i work for)\\b[^.]{0,40}\\b(ministry|municipality|council|government|authority|utility|public)\\b",
+        "business": "\\b(we are|we run|i run|our)\\b[^.]{0,30}\\b(company|business|start-?up|social enterprise)\\b"
+      },
+      "groups": [
+        {
+          "pattern": "\\b(smallholders?|small[- ]scale farmers?|farmers|farming families)\\b",
+          "label": "smallholder farmers"
+        },
+        {
+          "pattern": "\\b(fishers|fishermen|fisherfolk|fishing (communities|families|villages))\\b",
+          "label": "fishing communities"
+        },
+        {
+          "pattern": "\\b(women|mothers)\\b",
+          "label": "women"
+        },
+        {
+          "pattern": "\\b(youth|young people|teenagers)\\b",
+          "label": "young people"
+        },
+        {
+          "pattern": "\\b(children|pupils|schools?|students)\\b",
+          "label": "children"
+        },
+        {
+          "pattern": "\\bindigenous\\b",
+          "label": "Indigenous peoples"
+        },
+        {
+          "pattern": "\\b(refugees?|displaced)\\b",
+          "label": "refugees or displaced people"
+        },
+        {
+          "pattern": "\\b(disabilit\\w+|disabled)\\b",
+          "label": "people with disabilities"
+        },
+        {
+          "pattern": "\\b(villages?|villagers|households|families|residents|communities)\\b",
+          "label": "local communities"
+        }
+      ]
+    }
+  },
+  "directory": {
+    "title": "The funds we check",
+    "description": "Compare funding routes for small NGOs and follow each link to the published guidance.",
+    "fund": "Fund",
+    "route": "Route for small NGOs",
+    "calls": "Calls for proposals",
+    "direct": "Apply directly",
+    "no": "Not named as eligible",
+    "unclear": "Depends on the call",
+    "run": "Run a fund? *Add it to the list.*",
+    "help": "Help small NGOs find out early whether their idea fits. It’s free, and we check every fund against its published rules before listing it."
+  },
+  "form": {
+    "description": "Run a climate, food or water fund? Send us its details so small NGOs can check their ideas against it.",
+    "thanks": "Thank you. We have your details.",
+    "only": "We only check climate, food and water ideas today, so we can’t list {name} yet. We’ll email you if that changes.",
+    "received": "We’ll check {name} against its published rules and email you with any questions. It joins the list once that’s done.",
+    "back": "Back to the checker",
+    "intro": "Tell us the basics and link to your published rules. We check every fund before listing it, and all funds are treated the same. A listing is free and isn’t an endorsement. Please answer every question unless it’s marked optional.",
+    "errors": "Answers to review: {n}",
+    "failed": "We couldn’t save your details. Your answers are still here, so please try again in a few minutes.",
+    "fund": "The fund",
+    "name": "Fund name",
+    "short": "Short description",
+    "describe": "What it supports and who it’s for, in one or two sentences.",
+    "themes": "What does it fund?",
+    "other": "Other",
+    "which": "Which other theme?",
+    "scope": "We only check climate, food and water ideas today.",
+    "website": "Website",
+    "eligibility": "Who can get funding",
+    "rules": "Link to your rules",
+    "guidance": "The public page or document that says who can apply and how ideas are chosen. The more specific, the better.",
+    "regions": "Where do you fund ideas?",
+    "examples": "For example, developing countries, East Africa, or a list of countries.",
+    "who": "Who can apply?",
+    "partner": "Only through an accredited or partner organisation",
+    "now": "Can people apply now?",
+    "choose": "Choose one",
+    "calls": {
+      "open": "Open now, with a closing date",
+      "rolling": "Open all year",
+      "closed": "Closed for now",
+      "varies": "It varies by country or programme"
+    },
+    "date": "Closing date",
+    "size": "Usual grant size",
+    "range": "For example, $25,000 to $50,000.",
+    "optional": "optional",
+    "contact": "Your contact details",
+    "private": "We only use these to contact you about this listing. They’re never shown in the app.",
+    "person": "Your name",
+    "email": "Work email",
+    "authority": "I work for this fund or can speak for it.",
+    "sending": "Sending…",
+    "submit": "Send for review",
+    "error": {
+      "name": "Enter the fund’s name.",
+      "description": "Describe the fund in a sentence or two.",
+      "themes": "Choose at least one theme.",
+      "other_theme": "Tell us the other theme.",
+      "website_url": "Enter a public web address, like https://www.yourfund.org.",
+      "guidance_url": "Enter the public web address of the page or document with your rules.",
+      "regions": "Tell us where you fund ideas.",
+      "applicants": "Choose at least one.",
+      "call_status": "Choose the option that fits best.",
+      "closes_on": "Enter the closing date.",
+      "past": "This date has passed. Enter a later one, or choose “Closed for now”.",
+      "contact_name": "Enter your name.",
+      "contact_email": "Enter an email address, like name@yourfund.org.",
+      "authority": "Only someone who can speak for the fund can add it.",
+      "limit": "Use at most {max} characters."
+    }
+  }
+}

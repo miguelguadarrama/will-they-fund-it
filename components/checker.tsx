@@ -1,5 +1,6 @@
 "use client";
 
+import { useHome, useLanguage } from "./language";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { checkFund } from "@/lib/check";
 import { readSummary, type Reading } from "@/lib/read-summary";
@@ -18,6 +19,8 @@ const HASH: Record<Step, string> = { write: "", confirm: "#summary", results: "#
 const EMPTY: Summary = { themes: [], countries: [], org: null, beneficiaries: "" };
 
 export function Checker({ funds, children }: { funds: FundPack[]; children: ReactNode }) {
+  const { lang, t } = useLanguage();
+  const home = useHome();
   const [step, setStep] = useState<Step>("write");
   const [text, setText] = useState("");
   const [reading, setReading] = useState(false);
@@ -70,7 +73,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
     // Keep the user's corrections if they come back without changing the text.
     if (source?.kind !== "typed" || text !== source.text) {
       setReading(true);
-      const { summary, ai } = await readSummary(text);
+      const { summary, ai } = await readSummary(text, lang, home.reader);
       setReading(false);
       setSummary(summary);
       setSource({ kind: "typed", text, ai });
@@ -89,6 +92,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
   return (
     <>
       <Header
+        dirty={!!text || !!source}
         onHome={() => step === "write" ? window.scrollTo(0, 0) : go("write")}
         showFunds={step === "write"}
       />
@@ -119,7 +123,9 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
             shortened={source?.kind === "document" && source.shortened}
             // Typed ideas showed this on the summary step, where people could act on it.
             keyWordsOnly={source?.kind === "document" && !source.ai}
-            results={funds.filter((f) => selected.includes(f.id)).map((f) => checkFund(summary, f))}
+            results={funds.filter(f => selected.includes(f.id)).map(f =>
+              checkFund(summary, f, { lang, checks: home.checks, themes: t.themes }),
+            )}
             onEditSummary={() => go("confirm")}
             onRestart={() => {
               setText("");

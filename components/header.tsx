@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "./language";
+import { languages, pathFor, type Locale } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import mark from "@/app/icon.svg";
@@ -10,8 +12,16 @@ import { PrivacyNotice } from "./privacy-notice";
 import { scrollToSection } from "./scroll";
 
 /** Pages outside the checker leave out `onHome`, and the brand links to the home page. */
-export function Header({ onHome, showFunds = false }: { onHome?: () => void; showFunds?: boolean }) {
-  const brand = <><Image src={mark} alt="" width={38} height={38} />{APP_NAME}</>;
+export function Header({ onHome, showFunds = false, dirty = false }: { onHome?: () => void; showFunds?: boolean; dirty?: boolean }) {
+  const { lang, t } = useLanguage();
+  function onSwitch(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const form = document.querySelector<HTMLFormElement>("#fund-form");
+    const edited = form && [...new FormData(form)].some(([key, value]) => !key.startsWith("$") && value);
+    if ((dirty || edited) && !confirm(t.switchWarning)) event.preventDefault();
+  }
+
+  const brand = <><Image src={mark} alt="" width={38} height={38} /><span lang="en" dir="ltr">{APP_NAME}</span></>;
   return (
     <header id="top" tabIndex={-1} className="site-header">
       <a href="#main" className="skip-link" onClick={(event) => {
@@ -21,32 +31,47 @@ export function Header({ onHome, showFunds = false }: { onHome?: () => void; sho
         main?.focus({ preventScroll: true });
         main?.scrollIntoView();
       }}>
-        Skip to main content
+        {t.skip}
       </a>
       {onHome
         ? <button type="button" className="brand" onClick={onHome}>{brand}</button>
-        : <Link href="/" className="brand">{brand}</Link>}
-      <nav className="flex items-center gap-7 text-[0.95rem] font-medium sm:gap-10">
+        : <Link href={pathFor(lang)} prefetch={false} className="brand">{brand}</Link>}
+      <nav className="flex flex-wrap items-center gap-x-4 text-[0.95rem] font-medium sm:gap-x-7">
         {showFunds && (
           <button type="button" className="hidden min-h-11 items-center gap-2 hover:text-accent sm:flex"
             onClick={() => scrollToSection("funds")}>
-            Funds we check <Icon name="down" className="size-4" />
+            {t.funds} <Icon name="down" className="size-4" />
           </button>
         )}
-        <InfoDialog title="How it works"
-          trigger={<><Icon name="help" className="size-[1.15rem]" /> How it works</>}
+        <InfoDialog title={t.how}
+          trigger={<><Icon name="help" className="size-[1.15rem]" /> <span className="max-sm:sr-only">{t.how}</span></>}
           className="flex min-h-11 items-center gap-2 hover:text-accent">
-          <ol className="mt-6 list-decimal space-y-5 pl-5 text-soft marker:font-semibold marker:text-accent">
-            <li><strong className="block text-ink">Describe your idea or upload a document</strong>
-              Include the problem, the country, who benefits and your organisation.</li>
-            <li><strong className="block text-ink">Review your details</strong>
-              For typed ideas, correct the summary and choose funds. Documents go straight to results for all funds.</li>
-            <li><strong className="block text-ink">Compare the results</strong>
-              See where your idea fits, what’s missing and where to find the published rules.</li>
+          <ol className="mt-6 list-decimal space-y-5 ps-5 text-soft marker:font-semibold marker:text-accent">
+            <li><strong className="block text-ink">{t.describe}</strong>
+              {t.include}</li>
+            <li><strong className="block text-ink">{t.review}</strong>
+              {t.reviewHelp}</li>
+            <li><strong className="block text-ink">{t.compare}</strong>
+              {t.compareHelp}</li>
           </ol>
           <div className="mt-6 border-t border-line pt-5 text-sm text-soft">
             <PrivacyNotice />
           </div>
+        </InfoDialog>
+        <InfoDialog title={t.language} className="flex min-h-11 items-center gap-1.5 hover:text-accent"
+          trigger={<><Icon name="globe" /><span className="sr-only">{t.language} </span>
+            <span className="max-sm:hidden">{languages[lang]}</span>
+            <span className="uppercase sm:hidden">{lang}</span></>}>
+          <ul role="list" className="mt-4 divide-y divide-line">
+            {Object.entries(languages).map(([code, name]) => (
+              <li key={code} lang={code} dir={code === "ar" ? "rtl" : "ltr"}>
+                {code === lang
+                  ? <span aria-current="page" className="block py-3 font-semibold">{name} ✓</span>
+                  : <a className="link block py-3" hrefLang={code} href={pathFor(code as Locale, !onHome)}
+                      onClick={onSwitch}>{name}</a>}
+              </li>
+            ))}
+          </ul>
         </InfoDialog>
       </nav>
     </header>

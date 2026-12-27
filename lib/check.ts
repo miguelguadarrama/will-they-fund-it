@@ -1,39 +1,42 @@
-import { AFRICA, DEVELOPING } from "./countries.ts";
+import { AFRICA, DEVELOPING, countryNames } from "./countries.ts";
 import type { Check, FundPack, FundResult, Route, Status, Summary } from "./types.ts";
+import { format, type Locale, type Messages } from "./i18n/index.ts";
 
-const list = (items: string[]) =>
-  new Intl.ListFormat("en-GB", { type: "conjunction" }).format(items);
+type Labels = Messages["home"]["checks"];
+type Copy = { lang: Locale; checks: Labels; themes: Messages["common"]["themes"] };
 
-function checkTheme(summary: Summary, { themes }: FundPack): Check {
-  const base = { label: "Theme", text: themes.text, source: themes.source };
+function checkTheme(summary: Summary, { themes }: FundPack, { lang, checks: t, themes: labels }: Copy): Check {
+  const base = { label: t.theme, text: themes.text, source: themes.source };
   if (summary.themes.some((t) => themes.main.includes(t))) return { ...base, status: "met" };
   // Only consider the themes in the editable summary.
   const partial = summary.themes.some((t) => themes.also.includes(t));
-  const focus = new Intl.ListFormat("en-GB", { type: "disjunction" }).format(themes.main);
+  const focus = new Intl.ListFormat(lang, { type: "disjunction" }).format(themes.main.map(theme => labels[theme]));
   return {
     ...base,
     status: partial ? "unclear" : "missing",
-    hint: partial ? `Clarify the link to ${focus}` : `Needs a focus on ${focus}`,
+    hint: format(partial ? t.clarify : t.focus, { themes: focus }),
     needs: themes.needs,
   };
 }
 
-function checkRegion(summary: Summary, { region }: FundPack): Check {
-  const base = { label: "Place", source: region.source };
+function checkRegion(summary: Summary, { region }: FundPack, { lang, checks: t }: Copy): Check {
+  const base = { label: t.place, source: region.source };
   if (region.scope === "varies") return { ...base, status: "unclear", text: region.text };
   if (!summary.countries.length) {
-    return { ...base, status: "unclear", text: region.text, hint: "Add a country", needs: "Tell us where you’d carry out your idea." };
+    return { ...base, status: "unclear", text: region.text, hint: t.add, needs: t.where };
   }
   const allowed = region.scope === "africa" ? AFRICA : DEVELOPING;
   const outside = summary.countries.filter((c) => !allowed.includes(c));
   if (!outside.length) return { ...base, status: "met", text: region.text };
+  const names = countryNames(lang);
+  const list = new Intl.ListFormat(lang).format(outside.map(country => names[country]));
   const all = outside.length === summary.countries.length;
   return {
     ...base,
     status: all ? "missing" : "unclear",
-    hint: all ? "Outside the funding area" : "Some countries are outside the funding area",
-    text: `${region.text} That leaves out ${list(outside)}.`,
-    needs: all ? "You’d need to carry out your idea in an eligible country." : `The work in ${list(outside)} would need other funding.`,
+    hint: all ? t.outside : t.some,
+    text: region.text + " " + format(t.excluded, { list }),
+    needs: all ? t.eligible : format(t.other, { list }),
   };
 }
 
@@ -46,12 +49,12 @@ const ROUTE_STATUS: Record<Route, Status> = {
   unclear: "unclear",
 };
 
-function checkApplicant(summary: Summary, { applicants }: FundPack): Check & { route: Route } {
+function checkApplicant(summary: Summary, { applicants }: FundPack, t: Labels): Check & { route: Route } {
   const rule = applicants[summary.org ?? "unknown"] ?? applicants.default;
   return {
-    label: "Who can apply",
+    label: t.who,
     status: ROUTE_STATUS[rule.route],
-    hint: rule.route === "no" ? "Organisation type not listed" : rule.route === "unclear" ? "Check who can apply" : undefined,
+    hint: rule.route === "no" ? t.unlisted : rule.route === "unclear" ? t.verify : undefined,
     route: rule.route,
     text: rule.text,
     needs: rule.needs,
@@ -60,10 +63,10 @@ function checkApplicant(summary: Summary, { applicants }: FundPack): Check & { r
 }
 
 /** Every fund gets the same checks, on its own. No scores, no comparison. */
-export function checkFund(summary: Summary, fund: FundPack): FundResult {
-  const { route, ...applicant } = checkApplicant(summary, fund);
-  const theme = checkTheme(summary, fund);
-  const region = checkRegion(summary, fund);
+export function checkFund(summary: Summary, fund: FundPack, copy: Copy): FundResult {
+  const { route, ...applicant } = checkApplicant(summary, fund, copy.checks);
+  const theme = checkTheme(summary, fund, copy);
+  const region = checkRegion(summary, fund, copy);
 
   // "varies" can't be settled from here for anyone, so it's flagged but doesn't decide the outcome.
   const deciding = [applicant, theme, ...(fund.region.scope === "varies" ? [] : [region])];

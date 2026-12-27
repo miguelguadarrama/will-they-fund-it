@@ -1,4 +1,5 @@
 const paths = {
+  globe: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20",
   chevron: "m6 9 6 6 6-6",
   partner: "M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM17 3.5a4 4 0 0 1 0 7.5m1 4a4 4 0 0 1 4 4v2",
   clock: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2",
@@ -19,7 +20,7 @@ const paths = {
 export function Icon({ name, className = "size-5" }: { name: keyof typeof paths; className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-      strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className} ${name === "right" ? "rtl:-scale-x-100" : ""}`}>
       <path d={paths[name]} />
     </svg>
   );

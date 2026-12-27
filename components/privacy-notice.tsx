@@ -1,26 +1,25 @@
-import { AI_NOTICE, DOCUMENT_PRIVACY, PRIVACY_NOTICE } from "@/lib/copy";
+import { useLanguage } from "./language";
 import { InfoDialog } from "./info-dialog";
 
 export function PrivacyNotice() {
+  const { t } = useLanguage();
   return (
     <>
-      {PRIVACY_NOTICE}{" "}
-      <InfoDialog title="Privacy & terms" trigger="Privacy & terms" className="link min-h-6">
+      {t.privacy}{" "}
+      <InfoDialog title={t.terms} trigger={t.terms} className="link min-h-6">
         <div className="mt-6 text-soft">
-          <h3 className="font-semibold text-ink">Privacy policy</h3>
+          <h3 className="font-semibold text-ink">{t.policy}</h3>
           <p className="mt-1">
-            {DOCUMENT_PRIVACY} {PRIVACY_NOTICE}
+            {t.document} {t.privacy}
           </p>
-          <p className="mt-3">{AI_NOTICE} Remove sensitive details before you submit.</p>
-          <h3 className="mt-5 font-semibold text-ink">Terms of use</h3>
+          <p className="mt-3">{t.ai} {t.sensitive}</p>
+          <h3 className="mt-5 font-semibold text-ink">{t.use}</h3>
           <p className="mt-1">
-            This app gives you an initial check. Each fund decides who qualifies.
-            Review the fund’s published rules before you apply.
+            {t.termsBody}
           </p>
-          <h3 className="mt-5 font-semibold text-ink">Adding a fund</h3>
+          <h3 className="mt-5 font-semibold text-ink">{t.adding}</h3>
           <p className="mt-1">
-            If you submit a fund for review, we store the listing and your contact details
-            so we can review it and follow up. Your contact details stay private.
+            {t.store}
           </p>
         </div>
       </InfoDialog>

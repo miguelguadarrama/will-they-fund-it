@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AI_NOTICE, DOCUMENT_PRIVACY } from "@/lib/copy";
+import { format } from "@/lib/i18n";
+import { useHome, useLanguage } from "./language";
 import { DOCUMENT_TYPES, MAX_IDEA_LENGTH, readDocument } from "@/lib/read-document";
 import { readSummary, type Reading } from "@/lib/read-summary";
 import { Icon } from "./icon";
@@ -14,6 +15,8 @@ export function Upload({ disabled, onDocument }: {
   disabled: boolean;
   onDocument: (reading: Reading, shortened: boolean) => void;
 }) {
+  const { lang, t } = useLanguage();
+  const { upload: u, reader } = useHome();
   const input = useRef<HTMLInputElement>(null);
   const [hasFile, setHasFile] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -44,14 +47,14 @@ export function Upload({ disabled, onDocument }: {
     };
 
     setStage("reading");
-    const result = await readDocument(file);
+    const result = await readDocument(file, u);
     if (cancelled()) return;
     if (!result.ok) return fail(result.message);
     if (result.text.length < 20) {
-      return fail("That document has too little text. Choose a file with at least a sentence or two.");
+      return fail(u.short);
     }
     setStage("processing");
-    const summary = await readSummary(result.text);
+    const summary = await readSummary(result.text, lang, reader);
     if (cancelled()) return;
     reset();
     onDocument(summary, result.shortened);
@@ -59,8 +62,8 @@ export function Upload({ disabled, onDocument }: {
 
   return (
     <InfoDialog
-      title={stage ? "Checking your document" : "Upload a document"}
-      trigger={<><Icon name="upload" className="size-4.5" /> Upload</>}
+      title={stage ? u.checking : u.title}
+      trigger={<><Icon name="upload" className="size-4.5" /> {u.open}</>}
       className="upload"
       disabled={disabled}
       onClose={reset}
@@ -69,9 +72,9 @@ export function Upload({ disabled, onDocument }: {
         {stage && <DocumentProgress stage={stage} />}
       </div>
       <div id="upload-terms" hidden={!!stage} className="mt-4 space-y-3 text-soft">
-        <p>{DOCUMENT_PRIVACY}</p>
-        <p>We send the text to an AI model. {AI_NOTICE}</p>
-        <p>You’ll see results for all funds and can correct the details afterwards.</p>
+        <p>{t.document}</p>
+        <p>{u.send} {t.ai}</p>
+        <p>{u.all}</p>
       </div>
 
       <form hidden={!!stage} className="mt-5 border-t border-line pt-5" onSubmit={(event) => {
@@ -79,7 +82,7 @@ export function Upload({ disabled, onDocument }: {
         check();
       }}>
         <label className="block">
-          <span className="block text-sm font-medium">PDF, Word (.docx), TXT or Markdown · Up to 10 MB</span>
+          <span className="block text-sm font-medium">{u.files}</span>
           <input
             ref={input}
             type="file"
@@ -88,7 +91,7 @@ export function Upload({ disabled, onDocument }: {
             disabled={!!stage}
             aria-invalid={!!error}
             aria-describedby={error ? "upload-error upload-hint" : "upload-hint"}
-            className="mt-2 w-full cursor-pointer rounded-xl border border-field pr-3 text-sm text-soft file:mr-3 file:min-h-11 file:cursor-pointer file:bg-accent-wash file:px-3 file:font-medium file:text-accent-deep hover:border-accent"
+            className="mt-2 w-full cursor-pointer rounded-xl border border-field pe-3 text-sm text-soft file:me-3 file:min-h-11 file:cursor-pointer file:bg-accent-wash file:px-3 file:font-medium file:text-accent-deep hover:border-accent"
             onChange={(event) => {
               setHasFile(!!event.target.files?.length);
               if (hasFile) setAgreed(false);
@@ -97,17 +100,17 @@ export function Upload({ disabled, onDocument }: {
           />
         </label>
         <p id="upload-hint" className="mt-2 text-sm text-soft">
-          We check up to the first {MAX_IDEA_LENGTH.toLocaleString("en")} characters. Remove sensitive details first.
+          {format(u.limit, { max: MAX_IDEA_LENGTH.toLocaleString(lang) })}
         </p>
         {error && <p id="upload-error" role="alert" className="mt-3 text-sm font-medium text-missing">{error}</p>}
         <label className="my-3 flex min-h-11 items-center gap-3 text-sm font-medium">
           <input type="checkbox" required className="size-4.5 shrink-0 accent-accent" checked={agreed}
             aria-describedby="upload-terms" disabled={!!stage} onChange={(event) => setAgreed(event.target.checked)} />
-          I’ve read and agree to these terms.
+          {u.agree}
         </label>
         <button type="submit" className="btn w-full disabled:cursor-not-allowed disabled:bg-line disabled:text-soft"
           disabled={!hasFile || !agreed || !!stage}>
-          Check document <Icon name="right" />
+          {u.submit} <Icon name="right" />
         </button>
       </form>
     </InfoDialog>
@@ -115,6 +118,7 @@ export function Upload({ disabled, onDocument }: {
 }
 
 function DocumentProgress({ stage }: { stage: Stage }) {
+  const { upload: u } = useHome();
   const processing = stage === "processing";
   const spinner = <span aria-hidden className="size-5 rounded-full border-2 border-accent border-t-transparent motion-safe:animate-spin" />;
   return (
@@ -130,15 +134,15 @@ function DocumentProgress({ stage }: { stage: Stage }) {
         <li className="grid grid-cols-[auto_1fr] items-start gap-3">
           {processing ? <StatusIcon status="met" className="size-5" /> : spinner}
           <div>
-            <p className="leading-5 font-semibold">{processing ? "Document read" : "Reading your document…"}</p>
-            <p className="mt-1 text-sm text-soft">Your file stays on this device.</p>
+            <p className="leading-5 font-semibold">{processing ? u.done : u.read}</p>
+            <p className="mt-1 text-sm text-soft">{u.local}</p>
           </div>
         </li>
         <li className={`grid grid-cols-[auto_1fr] items-start gap-3 ${processing ? "" : "text-soft"}`}>
           {processing ? spinner : <span aria-hidden className="size-5 rounded-full border border-field" />}
           <div>
-            <p className="leading-5 font-semibold">{processing ? "Processing your idea…" : "Next up, checking your idea"}</p>
-            <p className="mt-1 text-sm text-soft">We pick out the key details of your idea and check them against each fund’s rules.</p>
+            <p className="leading-5 font-semibold">{processing ? u.process : u.next}</p>
+            <p className="mt-1 text-sm text-soft">{u.detail}</p>
           </div>
         </li>
       </ol>

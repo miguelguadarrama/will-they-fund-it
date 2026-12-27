@@ -1,4 +1,6 @@
 import "server-only";
+import { localizeFund } from "./i18n/funds.ts";
+import type { Locale } from "./i18n/index.ts";
 import { createClientFromEnv } from "@aws-amplifygen3/backend-client-js";
 import { toFundPack, type FundRow } from "./fund-pack.ts";
 import type { FundPack } from "./types.ts";
@@ -19,7 +21,7 @@ const FUNDS_TAG = "funds";
  * return a short list: a failed build keeps the last deployment live, and a failed refresh
  * keeps the last good page.
  */
-export async function getFunds(): Promise<FundPack[]> {
+export async function getFunds(lang: Locale): Promise<FundPack[]> {
   const backend = createClientFromEnv({
     global: {
       fetch: (input, init) =>
@@ -36,5 +38,5 @@ export async function getFunds(): Promise<FundPack[]> {
   // A missing access policy also reads as an empty list, with no error.
   if (!data.length) throw new Error("Funds not loaded: the list is empty");
 
-  return data.map(toFundPack).sort((a, b) => a.name.localeCompare(b.name, "en"));
+  return data.map(row => localizeFund(toFundPack(row), lang)).sort((a, b) => a.name.localeCompare(b.name, "en"));
 }

@@ -1,0 +1,317 @@
+{
+  "common": {
+    "language": "Langue",
+    "switchWarning": "Changer de langue effacera vos réponses. Continuer ?",
+    "skip": "Aller au contenu principal",
+    "funds": "Fonds étudiés",
+    "how": "Mode d’emploi",
+    "describe": "Décrivez votre idée ou importez un document",
+    "include": "Précisez le problème, le pays, les bénéficiaires et votre organisation.",
+    "review": "Vérifiez les informations",
+    "reviewHelp": "Pour un texte saisi, corrigez le résumé et choisissez les fonds. Pour un document, les résultats de tous les fonds s’affichent directement.",
+    "compare": "Comparez les résultats",
+    "compareHelp": "Découvrez les fonds adaptés, les éléments manquants et les règles publiées.",
+    "close": "Fermer",
+    "privacy": "Nous envoyons le texte à un modèle d’IA. Nous ne conservons ni votre idée ni votre fichier.",
+    "terms": "Confidentialité et conditions",
+    "policy": "Politique de confidentialité",
+    "document": "Nous extrayons le texte et supprimons notre copie. L’original reste sur votre appareil.",
+    "ai": "Le modèle d’IA sur Amazon Bedrock repère le thème, le pays, l’organisation et les bénéficiaires. AWS peut traiter le texte dans un autre pays.",
+    "sensitive": "Supprimez les données sensibles avant l’envoi.",
+    "use": "Conditions d’utilisation",
+    "termsBody": "Cette vérification est préliminaire. Chaque fonds décide de l’admissibilité. Consultez ses règles avant de postuler.",
+    "adding": "Ajout d’un fonds",
+    "store": "Si vous proposez un fonds, nous conservons la fiche et vos coordonnées pour l’examen et le suivi. Vos coordonnées restent confidentielles.",
+    "footer": "Service indépendant et gratuit, sans affiliation ni soutien d’aucun fonds. Chaque règle renvoie à sa source publiée.",
+    "top": "Haut de page",
+    "add": "Ajoutez votre fonds",
+    "themes": {
+      "climate": "Climat",
+      "food": "Alimentation",
+      "water": "Eau"
+    },
+    "orgs": {
+      "ngo": "ONG ou groupe communautaire",
+      "producer": "Organisation agricole ou de producteurs",
+      "public": "Administration ou organisme public",
+      "business": "Entreprise"
+    }
+  },
+  "home": {
+    "title": "Première évaluation gratuite pour le climat, l’alimentation et l’eau",
+    "intro": "Quels fonds pour *votre idée ?*",
+    "description": "Évaluez votre idée sur le climat, l’alimentation ou l’eau selon les critères des grands fonds internationaux.",
+    "label": "Décrivez votre idée avec vos mots",
+    "length": "De {min} à {max} caractères",
+    "short": "Saisissez au moins {min} caractères",
+    "problem": "Le problème",
+    "country": "Le pays",
+    "benefit": "Bénéficiaires",
+    "who": "Votre structure",
+    "included": "indiqué",
+    "reading": "Lecture de votre idée…",
+    "check": "Vérifier mon idée",
+    "try": "Essayez un exemple",
+    "free": "Gratuit, sans compte.",
+    "explore": "Explorer les fonds",
+    "fallback": "L’IA est indisponible. Nous avons utilisé une recherche par mots-clés.",
+    "upload": {
+      "title": "Importer un document",
+      "open": "Importer",
+      "checking": "Vérification du document",
+      "send": "Nous envoyons le texte à un modèle d’IA.",
+      "all": "Vous verrez les résultats pour tous les fonds et pourrez ensuite corriger les informations.",
+      "files": "PDF, Word (.docx), TXT ou Markdown · 10 Mo maximum",
+      "limit": "Nous lisons les {max} premiers caractères au maximum. Retirez d’abord les données sensibles.",
+      "agree": "J’ai lu et j’accepte ces conditions.",
+      "submit": "Vérifier le document",
+      "done": "Document lu",
+      "read": "Lecture du document…",
+      "local": "Le fichier reste sur cet appareil.",
+      "process": "Analyse de votre idée…",
+      "next": "Ensuite, vérification de votre idée",
+      "detail": "Nous comparons les points clés de votre idée aux règles de chaque fonds.",
+      "short": "Texte trop court. Choisissez un fichier contenant au moins une phrase ou deux.",
+      "format": "Choisissez un fichier PDF, Word (.docx) ou texte.",
+      "large": "Ce fichier dépasse 10 Mo. Choisissez un fichier plus petit ou collez le texte.",
+      "empty": "Aucun texte détecté. Pour un document numérisé, saisissez ou collez le texte.",
+      "broken": "Ouverture impossible. Le fichier est peut-être endommagé ou protégé par mot de passe. Essayez un autre fichier ou collez le texte."
+    },
+    "summary": {
+      "title": "Est-ce exact ?",
+      "detail": "Corrigez les erreurs. La vérification repose sur ces informations.",
+      "review": "Vérifiez chaque réponse.",
+      "edit": "Modifier le texte",
+      "topic": "Quel est le thème ?",
+      "none": "Aucun thème lié au climat, à l’alimentation ou à l’eau détecté. Si aucun ne convient, ne cochez rien.",
+      "hint": "Vous mentionnez « {term} ». Ne cochez Climat que si agir sur le changement climatique est un véritable objectif.",
+      "where": "Dans quel pays ?",
+      "another": "Ajouter un autre pays",
+      "choose": "Choisir un pays",
+      "selected": "Sélection : {list}",
+      "empty": "Aucun pays sélectionné.",
+      "remove": "Retirer {name}",
+      "org": "Quel est votre type d’organisation ?",
+      "unknown": "Autre ou incertain",
+      "benefit": "Qui en bénéficie ?",
+      "funds": "Fonds à vérifier",
+      "clear": "Tout désélectionner",
+      "all": "Tout sélectionner",
+      "error": "Choisissez au moins un fonds.",
+      "check": "Vérifier les fonds",
+      "one": "Vérifier 1 fonds",
+      "count": "Vérifier {n} fonds"
+    },
+    "outcome": {
+      "could-fit": "Candidature directe possible",
+      "with-partner": "Possible avec un partenaire",
+      "unclear": "À préciser",
+      "closed": "Appel clos",
+      "no-fit": "Ne convient pas"
+    },
+    "direct": "Possible",
+    "partner": "Avec partenaire",
+    "route": {
+      "direct": "Candidature directe",
+      "partner": "Via un partenaire",
+      "delivery": "En tant que partenaire d’exécution",
+      "no": "Votre type d’organisation ne figure pas sur la liste",
+      "unclear": "L’admissibilité varie"
+    },
+    "status": {
+      "met": "Rempli",
+      "unclear": "Incertain",
+      "missing": "Non rempli"
+    },
+    "result": {
+      "single": "Ce fonds *pourrait convenir*",
+      "multiple": "Sur {total} fonds, *{n} pourraient convenir*",
+      "unclear": "Aucun choix évident pour le moment",
+      "closed": "Cet appel est clos",
+      "now": "Aucun fonds adapté pour l’instant",
+      "no": "Ce fonds ne convient pas",
+      "none": "Aucun de ces fonds ne convient",
+      "noTheme": "aucun thème climat, alimentation ou eau",
+      "noCountry": "pays non indiqué",
+      "noOrg": "organisation non précisée",
+      "change": "Modifier les informations",
+      "restart": "Recommencer",
+      "short": "Seul le début du document a été vérifié. Ajoutez les éléments manquants avec « Modifier les informations ».",
+      "correct": "Corrigez les erreurs avec « Modifier les informations ».",
+      "ranking": "Fonds par pertinence",
+      "label": "Vérification préliminaire automatisée, sans valeur d’évaluation officielle ni de décision de financement.",
+      "details": "Détail des fonds",
+      "call": "Appel de {name}",
+      "amount": "Montant de {name}",
+      "needs": "Condition à remplir :",
+      "instead": "Autres possibilités :",
+      "criteria": "Points à vérifier vous-même ({n})",
+      "cannot": "Votre description ne permet pas d’évaluer ces points.",
+      "site": "Site du fonds",
+      "tab": "(nouvel onglet)",
+      "date": "Sources vérifiées le {date}",
+      "back": "Retour à la synthèse",
+      "source": "Source"
+    },
+    "checks": {
+      "theme": "Thème",
+      "clarify": "Précisez le lien avec le thème {themes}",
+      "focus": "Thème requis : {themes}",
+      "place": "Lieu",
+      "add": "Ajoutez un pays",
+      "where": "Indiquez où vous réaliserez votre idée.",
+      "outside": "Hors zone de financement",
+      "some": "Certains pays sont hors zone",
+      "excluded": "Pays exclus : {list}.",
+      "eligible": "Votre idée doit être mise en œuvre dans un pays admissible.",
+      "other": "Il faudrait un autre financement pour les pays suivants : {list}.",
+      "who": "Qui peut postuler",
+      "unlisted": "Type d’organisation non cité",
+      "verify": "Vérifiez qui peut postuler"
+    },
+    "samples": [
+      {
+        "label": "Eau de pluie, Kenya",
+        "text": "Notre groupe communautaire à Kitui au Kenya veut installer des réservoirs d’eau de pluie dans 12 écoles et former les parents à leur entretien. En saison sèche, les filles marchent des heures pour chercher de l’eau et manquent les cours."
+      },
+      {
+        "label": "Cultures résistantes, Népal",
+        "text": "Notre ONG travaille avec de petits agriculteurs au Népal. Le changement climatique rend la mousson imprévisible et les récoltes souffrent. Nous aiderons 400 familles, surtout dirigées par des femmes, à adopter des cultures résistantes et à stocker des semences."
+      },
+      {
+        "label": "Mangroves, Fidji",
+        "text": "Notre association locale de jeunes aux Fidji veut replanter des mangroves sur 5 km de côte. La montée des eaux et les tempêtes liées au changement climatique endommagent les maisons de trois villages de pêcheurs."
+      },
+      {
+        "label": "Théâtre jeunesse, Pérou",
+        "text": "Notre association à but non lucratif à Lima au Pérou propose du théâtre gratuit aux adolescents des quartiers défavorisés pour leur offrir un lieu sûr après les cours et les aider à prendre confiance."
+      }
+    ],
+    "reader": {
+      "themes": {
+        "climate": "climat|carbone|émissions|réchauffement",
+        "food": "agric|fermier|culture[s]? résistante|alimenta|nutrition|faim|récolte|semences|élevage",
+        "water": "(?<!\\p{L})eau\\b|assainissement|latrine|puits|irrigation|rivière|hygiène"
+      },
+      "hint": "sécheresse|inondation|cyclone|mangrove|solaire",
+      "orgs": {
+        "producer": "coopérative|organisation de producteurs",
+        "ngo": "\\bong\\b|sans but lucratif|association|groupe communautaire|fondation",
+        "public": "ministère|municipalité|mairie|gouvernement",
+        "business": "entreprise|société commerciale"
+      },
+      "groups": [
+        {
+          "pattern": "agriculteurs|fermiers",
+          "label": "petits agriculteurs"
+        },
+        {
+          "pattern": "pêcheurs",
+          "label": "communautés de pêcheurs"
+        },
+        {
+          "pattern": "femmes|mères",
+          "label": "femmes"
+        },
+        {
+          "pattern": "jeunes|adolescents",
+          "label": "jeunes"
+        },
+        {
+          "pattern": "enfants|écoles?|élèves",
+          "label": "enfants"
+        },
+        {
+          "pattern": "autochtones",
+          "label": "peuples autochtones"
+        },
+        {
+          "pattern": "réfugiés|déplacés",
+          "label": "personnes réfugiées"
+        },
+        {
+          "pattern": "handicap",
+          "label": "personnes handicapées"
+        },
+        {
+          "pattern": "villages|familles|communautés",
+          "label": "communautés locales"
+        }
+      ]
+    }
+  },
+  "directory": {
+    "title": "Les fonds étudiés",
+    "description": "Comparez les possibilités pour les petites ONG et consultez les règles publiées via les liens.",
+    "fund": "Fonds",
+    "route": "Accès des petites ONG",
+    "calls": "Appels à projets",
+    "direct": "Candidature directe",
+    "no": "Admissibilité non mentionnée",
+    "unclear": "Selon l’appel",
+    "run": "Vous gérez un fonds ? *Ajoutez-le à la liste.*",
+    "help": "Aidez les petites ONG à savoir rapidement si leur idée convient. C’est gratuit. Nous vérifions les règles publiées de chaque fonds avant son ajout."
+  },
+  "form": {
+    "description": "Vous gérez un fonds pour le climat, l’alimentation ou l’eau ? Envoyez ses coordonnées pour aider les petites ONG à évaluer leurs idées.",
+    "thanks": "Merci, nous avons reçu vos informations.",
+    "only": "Nous vérifions uniquement les idées liées au climat, à l’alimentation et à l’eau. Nous ne pouvons pas encore ajouter {name}. Nous vous écrirons si cela change.",
+    "received": "Nous vérifierons les règles publiées de {name} et vous écrirons en cas de questions avant l’ajout à la liste.",
+    "back": "Retour à la vérification",
+    "intro": "Précisez les points essentiels et indiquez le lien vers vos règles publiées. Nous vérifions chaque fonds de la même manière. L’inscription est gratuite et ne vaut pas recommandation. Toutes les réponses sont obligatoires sauf mention contraire.",
+    "errors": "Réponses à revoir : {n}",
+    "failed": "Échec de l’enregistrement. Vos réponses sont toujours là. Réessayez dans quelques minutes.",
+    "fund": "Le fonds",
+    "name": "Nom du fonds",
+    "short": "Description courte",
+    "describe": "En une ou deux phrases, les activités soutenues et les bénéficiaires.",
+    "themes": "Que finance-t-il ?",
+    "other": "Autre",
+    "which": "Quel autre thème ?",
+    "scope": "Seuls le climat, l’alimentation et l’eau sont couverts actuellement.",
+    "website": "Site web",
+    "eligibility": "Bénéficiaires admissibles",
+    "rules": "Lien vers vos règles",
+    "guidance": "La page ou le document public précisant qui peut postuler et comment les idées sont choisies. Soyez précis.",
+    "regions": "Quelles zones financez-vous ?",
+    "examples": "Par exemple, pays en développement, Afrique de l’Est ou liste de pays.",
+    "who": "Qui peut postuler ?",
+    "partner": "Uniquement via un organisme accrédité ou partenaire",
+    "now": "Peut-on postuler maintenant ?",
+    "choose": "Choisissez une option",
+    "calls": {
+      "open": "Ouvert, avec date limite",
+      "rolling": "Ouvert toute l’année",
+      "closed": "Fermé actuellement",
+      "varies": "Selon le pays ou le programme"
+    },
+    "date": "Date limite",
+    "size": "Montant habituel",
+    "range": "Par exemple, de 25 000 à 50 000 USD.",
+    "optional": "facultatif",
+    "contact": "Vos coordonnées",
+    "private": "Ces données servent uniquement à vous contacter au sujet de cette fiche. Elles ne sont jamais affichées dans l’application.",
+    "person": "Votre nom",
+    "email": "E-mail professionnel",
+    "authority": "Je travaille pour ce fonds ou peux le représenter.",
+    "sending": "Envoi…",
+    "submit": "Envoyer pour examen",
+    "error": {
+      "name": "Indiquez le nom du fonds.",
+      "description": "Décrivez le fonds en une ou deux phrases.",
+      "themes": "Choisissez au moins un thème.",
+      "other_theme": "Précisez l’autre thème.",
+      "website_url": "Indiquez une adresse publique comme https://www.yourfund.org.",
+      "guidance_url": "Indiquez l’adresse publique de vos règles.",
+      "regions": "Précisez les zones financées.",
+      "applicants": "Choisissez au moins une option.",
+      "call_status": "Choisissez l’option la plus adaptée.",
+      "closes_on": "Indiquez la date limite.",
+      "past": "Cette date est passée. Choisissez une date ultérieure ou « Fermé actuellement ».",
+      "contact_name": "Indiquez votre nom.",
+      "contact_email": "Indiquez une adresse comme name@yourfund.org.",
+      "authority": "Seul un représentant du fonds peut l’ajouter.",
+      "limit": "Limitez-vous à {max} caractères."
+    }
+  }
+}

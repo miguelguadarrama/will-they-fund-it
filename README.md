@@ -10,7 +10,7 @@ Choose **Hardier crops, Nepal**, click **Check my idea** and confirm climate, fo
 
 Now choose **Start again** and try **Youth theatre, Peru**. Leave the themes empty. The checker explains why none of the six fit. It won't suggest a climate claim to get around the rules.
 
-The [four sample ideas](lib/samples.ts) and [expected results](tests/samples.test.ts) cover these cases, school rainwater tanks in Kenya and mangrove restoration in Fiji. These are examples, not evidence of funding success.
+The [four sample ideas](lib/i18n/en.json) and [expected results](tests/samples.test.ts) cover these cases, school rainwater tanks in Kenya and mangrove restoration in Fiji. These are examples, not evidence of funding success.
 
 ## How it works
 
@@ -25,6 +25,14 @@ The fund directory is a dated snapshot. It does not track calls live. A review n
 
 Funds can ask to be added at `/add-fund`. Nothing is listed until a person has reviewed it.
 
+## Languages and accessibility
+
+Use the globe in the header on either page. The original URLs `/` and `/add-fund` stay in English. Arabic (`/ar`), Simplified Chinese (`/zh`), French (`/fr`), Russian (`/ru`) and Spanish (`/es`) each have a matching fund form, for example `/es/add-fund`. Bookmark the URL to return in that language. Switching opens a fresh page and warns before discarding entries. Drafts stay in memory.
+
+Next.js pre-renders each language with its own document language, direction and metadata. The server loads [typed dictionaries](lib/i18n/server.ts) and passes only the current page’s messages to interactive components. No locale redirects, cookies or translation requests are needed. The browser uses `Intl` for country labels, lists, dates and numbers. The model is asked for the beneficiary text in the selected language. Country values, organization codes and eligibility rules stay the same across languages.
+
+To add a language, register its code and native name in [the language list](lib/i18n/index.ts) and its import in [the server loader](lib/i18n/server.ts). Copy [the English dictionary](lib/i18n/en.json), translate the text and adapt the local reader patterns. Preserve placeholders, the asterisks around emphasized phrases and the order of the examples. Add the corresponding entries to [the fund translations](lib/i18n/funds.json). Run the tests below.
+
 ## Design choices
 
 **The home page is static and refreshes itself.** The fund list comes from the `funds` table. The page is built once and served from the CDN, so visits don't query the database.
@@ -37,7 +45,7 @@ Funds can ask to be added at `/add-fund`. Nothing is listed until a person has r
 **The AI has a daily limit and a stand-in.** Amazon Nova 2 Lite on Amazon Bedrock reads each idea, including ideas that aren't in English.
 
 - A single atomic database statement reserves a slot before inference. Each backend allows 200 attempts per UTC day, shared by all visitors. A failed attempt still uses a slot. Each request is limited to 6,000 input characters plus instructions, 250 output tokens and one SDK attempt. Preview and production have separate counters.
-- The server sets a 15-second abort signal. If the quota check fails, the model is unavailable or the answer is incomplete, the page flags the fallback and uses English keywords in the browser. Users can correct every field.
+- The server sets a 15-second abort signal. If the quota check fails, the model is unavailable or the answer is incomplete, the page flags the fallback and uses keywords for the selected language in the browser. Users can correct every field.
 - The model's reply is checked before use. Only themes, countries and organisation types the app knows get through.
 - Application logs record outcomes and token counts without proposal text or model replies. Before using real proposals, check your AWS account’s model invocation logging and retention settings.
 
@@ -78,7 +86,7 @@ pnpm exec playwright-core install chromium --only-shell  # once
 APP_URL=http://localhost:3000 pnpm test:a11y             # use the local app's port
 ```
 
-The test runs axe in Chromium, follows keyboard focus through the checker and dialogs,
+The test runs axe in Chromium in all six languages, follows keyboard focus through the checker and dialogs,
 and checks for horizontal scrolling at narrow widths and with enlarged, spaced text.
 It blocks the AI request and uses an incomplete fund form to exercise validation without saving a listing.
 Also try the flow with a screen reader to check how the prompts, errors and results sound.
@@ -97,7 +105,7 @@ pnpm build
 
 ## Add or update a fund
 
-Each fund is one row in the `funds` table. No code changes are needed.
+Each fund is one row in the `funds` table. Keep the published name and links as supplied. Add translations for new guidance to [funds.json](lib/i18n/funds.json), keyed by the exact English text. Until the translations are deployed, new or changed wording appears in English so a correction can take effect immediately.
 
 1. Run `aws amplifygen3 local migration create --description "add river fund"`.
 2. Insert or update the fund in the new migration. [The funds migration](migrations/20261227031707_create_funds_table.sql) has six examples. Leave applied migrations unchanged.
