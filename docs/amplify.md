@@ -31,4 +31,18 @@ The review used AWS CLI 2.44.8, Docker, Node.js 24.22.2, pnpm 12.30.1 and the Am
 | Amplify build | The adapter generated the hosting manifest, static files and Node.js compute bundle. |
 | Chromium | Desktop typing, fund selection, Back and Forward, restart, mobile PDF consent and extraction, draft preservation and a synthetic fund submission passed. The test submission was removed. |
 
-The browser test used a local HTTP/2 stand-in for Bedrock with synthetic data. It exercised the SDK request, a complete reply and a truncated reply. Live model access, extraction quality and the deployed environment still need a preview check.
+The browser test used a local HTTP/2 stand-in for Bedrock with synthetic data. It exercised the SDK request, a complete reply and a truncated reply. These local checks did not call the live model.
+
+## Deployment check
+
+On 27 December 2026 the app was deployed to preview, then to production at [willthey.fund](https://willthey.fund). The same browser checks ran against both environments.
+
+| Check | Observed result |
+| --- | --- |
+| Typed ideas | Nepal, Peru and Spanish-language Kenya examples returned live Amazon Nova 2 Lite summaries without the keyword fallback. |
+| PDF upload | Text was extracted in the browser and results for all funds appeared. |
+| Fund submission | A synthetic listing was saved, then removed. |
+| Public access | The publishable key read six funds. Reads of both private tables and a quota claim returned HTTP 401. |
+| Quota | The four AI requests in each environment were counted. |
+
+These are functional checks with a few examples, not a measure of extraction quality.

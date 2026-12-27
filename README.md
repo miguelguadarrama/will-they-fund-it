@@ -1,5 +1,7 @@
 # Will They Fund It?
 
+**Try it at [willthey.fund](https://willthey.fund).** Free, no account.
+
 A free web app where people describe a climate, food or water idea in their own words and see which major international funds could support it, which won't, and why. It's made for small NGOs and community groups that want a first check before spending months on a proposal.
 
 ## Try it in a minute
