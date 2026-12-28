@@ -33,12 +33,15 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
     assert.deepEqual(failures, [], state);
 
     // Test a narrow viewport and larger type with custom text spacing.
-    for (const width of [320, 390, 640]) {
+    for (const width of [320, 375, 390, 640]) {
       await page.setViewportSize({ width, height: 800 });
       if (state === "home") {
-        for (const name of ["Language", "How it works", "Appearance"]) {
+        for (const name of ["Language", "How it works", "Your ideas", "Appearance"]) {
           assert.ok(await button(name).isVisible(), name + " hidden at " + width);
         }
+        const wrapped = await page.locator(".site-header").evaluate((el) =>
+          el.querySelector("nav")!.getBoundingClientRect().top >= el.querySelector(".brand")!.getBoundingClientRect().bottom);
+        assert.ok(!wrapped, "The menu wraps below the name at " + width);
       }
       const style = width === 320 ? null : await page.addStyleTag({ content: `
         html { font-size: 200% }
@@ -57,6 +60,12 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await audit("home");
+  for (const [width, height] of [[1280, 720], [1440, 900], [1512, 860]]) {
+    await page.setViewportSize({ width, height });
+    const extra = await page.locator(".hero").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight);
+    assert.ok(extra <= 1, `The hero runs ${extra}px past the first screen at ${width}x${height}`);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.keyboard.press("Tab");
   await focused(".skip-link");
   await page.keyboard.press("Enter");
