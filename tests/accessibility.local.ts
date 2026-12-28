@@ -56,10 +56,14 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await audit("home");
-  for (const [width, height] of [[1280, 720], [1440, 900], [1512, 860]]) {
+  // Short phone screens should show the whole form, desktop screens the whole hero.
+  for (const [width, height, selector] of [
+    [320, 480, ".composer"], [475, 550, ".composer"],
+    [1280, 720, ".hero"], [1440, 900, ".hero"], [1512, 860, ".hero"],
+  ] as const) {
     await page.setViewportSize({ width, height });
-    const extra = await page.locator(".hero").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight);
-    assert.ok(extra <= 1, `The hero runs ${extra}px past the first screen at ${width}x${height}`);
+    const extra = await page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight);
+    assert.ok(extra <= 1, `${selector} runs ${extra}px past the first screen at ${width}x${height}`);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.keyboard.press("Tab");
