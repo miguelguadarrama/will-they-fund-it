@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
+import { listChecks, readCheck, removeChecks, saveCheck } from "../lib/backend-writes.ts";
 import { toFundPack, type FundRow } from "../lib/fund-pack.ts";
 
 function local(...args: string[]) {
@@ -15,6 +16,9 @@ function local(...args: string[]) {
 const { data } = local("status");
 assert.equal(data.local, "running", "Start the Docker backend with aws amplifygen3 local run");
 assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(new URL(data.endpoint).hostname));
+// The server-only history helpers use these settings. Always override any inherited target.
+process.env.AMPLIFY_BACKEND_URL = data.endpoint;
+process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY = data.publishable_key;
 const visitor = createClient(data.endpoint, data.publishable_key);
 
 test("the public Data API returns complete, listed funds only", async () => {
@@ -118,4 +122,29 @@ test("at most 10,000 runs are recorded per UTC day", () => {
   assert.deepEqual(results[2].rows, [{ recorded: "t" }]);
   assert.deepEqual(results[3].rows, [{ recorded: "f" }]);
   assert.equal(results[4].command, "ROLLBACK");
+});
+
+test("a row ID alone cannot read or remove another browser's check", async (t) => {
+  const a = crypto.randomUUID();
+  const b = crypto.randomUUID();
+  const id = crypto.randomUUID();
+  const other = crypto.randomUUID();
+  t.after(async () => {
+    await removeChecks(a, null);
+    await removeChecks(b, null);
+  });
+  const check = {
+    lang: "en" as const, idea: "A fictional idea for growing rice.", shortened: false,
+    summary: { themes: [], countries: [], org: null, beneficiaries: "" }, results: [],
+  };
+  assert.ok(await saveCheck(a, id, check));
+  assert.equal(await saveCheck(a, id, check), false);
+  assert.ok(await saveCheck(b, other, check));
+  assert.deepEqual((await listChecks(b))?.map((row) => row.id), [other]);
+  assert.equal(await readCheck(b, id), null);
+  assert.deepEqual(await removeChecks(b, id), []);
+  assert.deepEqual(await removeChecks(b, null), [other]);
+  assert.ok(await readCheck(a, id));
+  assert.deepEqual(await removeChecks(a, id), [id]);
+  assert.deepEqual(await listChecks(a), []);
 });

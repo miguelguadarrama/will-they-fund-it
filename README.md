@@ -109,6 +109,11 @@ and checks for horizontal scrolling at narrow widths and with enlarged, spaced t
 It blocks the AI request and uses an incomplete fund form to exercise validation without saving a listing.
 Also try the flow with a screen reader to check how the prompts, errors and results sound.
 
+To test saved ideas, start the local app with `BEDROCK_REGION='' aws amplifygen3 local run` (an empty
+value overrides `.env.local`), then run `APP_URL=http://localhost:3000 pnpm test:history` with its port.
+This suite submits fictional ideas, so enabling Bedrock would incur charges. It checks migration,
+browser isolation, cancellation, failed saves, blocked cookies and deletion across tabs.
+
 With the Docker stack running, use a second terminal for integration checks and a production build. The local tests check public reads, private access restrictions and the daily limit in a rolled-back transaction. They never call Bedrock.
 
 ```bash
