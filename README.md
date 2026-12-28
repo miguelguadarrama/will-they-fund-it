@@ -58,9 +58,18 @@ To add a language, register its code and native name in [the language list](lib/
 - The model fills in a structured form, and the reply is checked before use. Only themes, countries, organisation types and findings the app knows get through.
 - Application logs record outcomes and token counts without proposal text or model replies. Before using real proposals, check your AWS account’s model invocation logging and retention settings.
 
-**Documents are opened in the browser.** The checker sends up to the first 6,000 characters of a PDF, Word, text or Markdown file to the AI model. That text stays in page memory so people can edit it, and is never saved. The original file stays on the device. The PDF reader (about 550 KB compressed) loads only when someone checks a PDF and runs in a worker so the page stays responsive.
+**Documents are opened in the browser.** The checker sends up to the first 6,000 characters of a PDF, Word, text or Markdown file to the AI model. That text stays in page memory so people can edit it. The original file stays on the device and is never saved. The PDF reader (about 550 KB compressed) loads only when someone checks a PDF and runs in a worker so the page stays responsive.
 
-**Database access follows the task.** The publishable key can read only listed funds through row level security. Public server actions validate each request. Two [server-only operations](lib/backend-writes.ts) sign the quota claim and fund submission with AWS SigV4. They use the Amplify environment role when deployed and the SDK's local credentials with Docker. The service role bypasses row level security, so these operations use fixed table and function names and never accept arbitrary columns.
+**Ideas are saved for a limited time.** The server keeps each idea’s text (up to 6,000 characters) and results in the private `idea_checks` table, so people can come back to them under “Your ideas”.
+
+- There are no accounts. A random code in the browser’s storage is the only key to its ideas, and the table holds only a hash of it. If browser storage is blocked, the check works but the idea isn’t saved.
+- `RETENTION_DAYS` in [lib/copy.ts](lib/copy.ts) sets the period and the number in the privacy text. Each row keeps its own `expires_at`, so a change doesn’t affect ideas already saved.
+- The app hides expired ideas. **It doesn’t delete them.** A daily job outside this repo has to run `delete from idea_checks where expires_at <= now()`.
+- At most about 500 ideas from the same UTC day are kept at once, to protect storage. The page doesn’t wait for the save, and a failed save doesn’t affect the results.
+
+**Runs are recorded for good.** Each check adds a row to `check_stats`: duration, model, tokens, estimated cost and the outcome for each fund. It has nothing from the idea or the browser, and the server can’t change or delete rows. At most about 10,000 runs are recorded per UTC day, to protect storage. The cost comes from the model’s price in `ai_models` at the time of the run.
+
+**Database access follows the task.** The publishable key can read only listed funds through row level security. Public server actions validate each request. A few [server-only operations](lib/backend-writes.ts) sign the quota claim, saved ideas, run records and fund submissions with AWS SigV4. They use the Amplify environment role when deployed and the SDK's local credentials with Docker. The service role bypasses row level security, so these operations use fixed table and function names and never accept arbitrary columns.
 
 ## Run it
 
@@ -148,6 +157,17 @@ For the deployed app, use `aws amplifygen3 db query "..." --env production`.
 
 To list a fund, read the rules it links to, add it to the `funds` table, then set the submission's `status` to `listed` (or `declined`).
 
+## See how the checker is used
+
+```bash
+aws amplifygen3 local db query "select created_at::date as day, count(*) as checks, round(avg(duration_ms)) as avg_ms, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens, sum(cost_usd) as cost_usd from check_stats group by 1 order by 1"
+aws amplifygen3 local db query "select r->>'fund' as fund, r->>'outcome' as outcome, count(*) from check_stats, jsonb_array_elements(results) r group by 1, 2 order by 1, 2"
+```
+
+For the deployed app, use `aws amplifygen3 db query "..." --env production`. `ai_calls` below one more than the number of funds means some calls failed, so the tokens and cost are too low. Never copy text from `idea_checks` into issues, tests or logs.
+
+To use another model, add it to `ai_models` with its price, date and source in a new migration, then set `BEDROCK_MODEL_ID`. A model that isn’t listed is added without a price, and its runs have no cost.
+
 ## Repository layout
 
 | Path | What it holds |
@@ -159,6 +179,8 @@ To list a fund, read the rules it links to, add it to the `funds` table, then se
 | `app/actions.ts` | Calls the AI model on the server, within the daily limit |
 | `lib/ai-summary.ts` | The shared reading of the idea |
 | `lib/ai-assessment.ts` | Compares the full text with each fund, checks the quotes and works out the result |
+| `lib/saved-check.ts` | Puts together what is saved about a check, and reopens it |
+| `lib/browser-code.ts` | The random code that connects a browser with its saved ideas |
 | `lib/run-check.ts` | Runs a check from the browser and reports its progress |
 | `lib/read-idea.ts` | The key-word reader used when the AI isn't available |
 | `lib/check.ts` | Builds each fund's result, including the basic check without AI |

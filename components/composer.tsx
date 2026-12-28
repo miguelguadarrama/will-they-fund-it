@@ -5,9 +5,11 @@ import { useHome, useLanguage } from "./language";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { MAX_IDEA_LENGTH } from "@/lib/read-document";
 import { readIdea } from "@/lib/read-idea";
+import type { Reopened } from "@/lib/saved-check";
 import { Emphasis } from "./emphasis";
 import { Icon } from "./icon";
 import { PrivacyNotice } from "./privacy-notice";
+import { SavedIdeas } from "./saved-ideas";
 import { scrollToSection, useLandingScroll } from "./scroll";
 import { StatusIcon } from "./status-icon";
 import { Upload } from "./upload";
@@ -21,11 +23,13 @@ export function Composer({
   onChange,
   onSubmit,
   onDocument,
+  onReopen,
 }: {
   text: string;
   onChange: (text: string) => void;
   onSubmit: () => void;
   onDocument: (text: string, shortened: boolean) => void;
+  onReopen: (idea: Reopened) => void;
 }) {
   const { lang } = useLanguage();
   const t = useHome();
@@ -162,6 +166,7 @@ export function Composer({
           <Icon name="lock" className="me-1.5 inline size-4 align-text-bottom" />
           {t.free} <PrivacyNotice />
         </div>
+        <SavedIdeas onOpen={onReopen} />
       </div>
 
       <button type="button" className="explore" aria-label={t.explore}

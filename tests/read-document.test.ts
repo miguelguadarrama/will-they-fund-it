@@ -14,6 +14,7 @@ test("a Word document becomes plain text, without deleted words", async () => {
     "<w:p><w:del><w:r><w:delText>Old idea</w:delText></w:r></w:del><w:r><w:t>Second line</w:t></w:r></w:p>",
   ));
   assert.equal(tidy(text), "Water & food in Kenya’s north\nSecond line");
+  assert.equal(tidy("Ken\0ya"), "Kenya");
 });
 
 test("text files are read and tidied", async () => {

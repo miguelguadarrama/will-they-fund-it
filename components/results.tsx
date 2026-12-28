@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { format } from "@/lib/i18n";
+import { createContext, useContext, useState } from "react";
+import { format, type Locale } from "@/lib/i18n";
 import { useHome, useLanguage } from "./language";
 import type { Assessment, FundPack, FundResult, Outcome, Summary } from "@/lib/types";
 import { countryNames } from "@/lib/countries";
 import { Emphasis } from "./emphasis";
 import { Icon } from "./icon";
+import { longDate } from "./long-date";
 import { scrollToSection } from "./scroll";
 import { StatusIcon } from "./status-icon";
 
@@ -17,6 +18,15 @@ const OUTCOME: Record<Outcome, { order: number; style: string }> = {
   closed: { order: 3, style: "bg-page text-soft" },
   "no-fit": { order: 4, style: "bg-missing-wash text-missing" },
 };
+
+/** Set when a saved check is shown again, because it may be in another language than the page. */
+const AnswerLanguage = createContext<Locale | undefined>(undefined);
+
+/** Text written by the AI model. */
+function Answer({ children }: { children: string }) {
+  const lang = useContext(AnswerLanguage);
+  return lang ? <bdi lang={lang} dir="auto">{children}</bdi> : children;
+}
 
 function Headline({ results, count }: { results: FundResult[]; count: number }) {
   const { lang } = useLanguage();
@@ -64,12 +74,15 @@ function Preview({ result: { fund, checks, outcome } }: { result: FundResult }) 
 export function Results({
   summary,
   shortened,
+  earlier,
   results,
   onEdit,
   onRestart,
 }: {
   summary: Summary;
   shortened: boolean;
+  /** Set when a saved check is shown again. */
+  earlier?: { checked: string; changed: boolean; lang: Locale };
   results: FundResult[];
   onEdit: () => void;
   onRestart: () => void;
@@ -100,6 +113,7 @@ export function Results({
   }
 
   return (
+    <AnswerLanguage value={earlier?.lang}>
     <section id="overview" tabIndex={-1} className="step max-w-[64rem] scroll-mt-24">
       <h1 data-step-heading tabIndex={-1} className="display">
         <Headline results={ordered} count={fits.length} />
@@ -116,7 +130,12 @@ export function Results({
           {r.short}
         </p>
       )}
-      {!ai && <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">{fallback}</p>}
+      {earlier && (
+        <p className="mt-4 rounded-xl bg-accent-wash px-5 py-3">
+          {format(r.earlier, { date: longDate(earlier.checked, lang) })}{earlier.changed && " " + r.changed}
+        </p>
+      )}
+      {!ai && !earlier?.changed && <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">{fallback}</p>}
 
       <ol role="list" aria-label={r.ranking} className="fund-overview">
         {ordered.map((result, index) => (
@@ -148,6 +167,7 @@ export function Results({
         ))}
       </ol>
     </section>
+    </AnswerLanguage>
   );
 }
 
@@ -195,13 +215,11 @@ function FundDetails({ result, fits, flag }: { result: FundResult; fits: FundRes
   const { lang, t } = useLanguage();
   const { route, result: r, status } = useHome();
   const { fund, checks, assessment } = result;
-  const date = new Date(fund.lastChecked).toLocaleDateString(lang === "en" ? "en-GB" : lang, {
-    dateStyle: "long", timeZone: "UTC",
-  });
+  const date = longDate(fund.lastChecked, lang, "UTC");
   return (
     <div className="wrap-anywhere px-5 pb-4 sm:px-7">
       {flag && <p className="mb-3 rounded-md bg-unclear-wash px-3 py-2 text-base">{r.basic}</p>}
-      {assessment && <p className="mb-4">{assessment.summary}</p>}
+      {assessment && <p className="mb-4"><Answer>{assessment.summary}</Answer></p>}
       <div className="rounded-xl bg-page px-4 py-3">
         <p className="font-medium">{route[result.route]}</p>
         <p className="mt-1 text-soft">
@@ -228,7 +246,7 @@ function FundDetails({ result, fits, flag }: { result: FundResult; fits: FundRes
               </span>
             </dt>
             <dd className="ps-6 sm:ps-0">
-              {check.reason && <p className="mb-1">{check.unverified ? r.unverified : check.reason}</p>}
+              {check.reason && <p className="mb-1">{check.unverified ? r.unverified : <Answer>{check.reason}</Answer>}</p>}
               <Quote text={check.quote} />
               <span className={check.reason ? "text-base text-soft" : undefined}>{check.text}</span>{" "}
               <Source href={check.source} guidance={check.guidanceSource} label={`${check.label}, ${fund.name}`} />
@@ -300,7 +318,7 @@ function Evidence({ assessment: { criteria, questions }, fund }: { assessment: A
                 <span className="text-base text-soft">({status[criteria[i].status]})</span>{" "}
                 <Source href={criterion.source} guidance={criterion.guidance?.source} label={`${criterion.text}, ${fund.name}`} />
               </p>
-              <p className="mt-1">{criteria[i].unverified ? r.unverified : criteria[i].reason}</p>
+              <p className="mt-1">{criteria[i].unverified ? r.unverified : <Answer>{criteria[i].reason}</Answer>}</p>
               <Quote text={criteria[i].quote} />
             </div>
           </li>
@@ -310,7 +328,7 @@ function Evidence({ assessment: { criteria, questions }, fund }: { assessment: A
         <>
           <h4 className="mt-5 border-t border-line pt-5 font-semibold">{r.questions}</h4>
           <ul className="mt-2 list-disc space-y-1.5 ps-5 marker:text-accent">
-            {questions.map((question) => <li key={question}>{question}</li>)}
+            {questions.map((question) => <li key={question}><Answer>{question}</Answer></li>)}
           </ul>
         </>
       )}
