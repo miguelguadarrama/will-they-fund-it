@@ -2,7 +2,7 @@
 
 import { useHome, useLanguage } from "./language";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { checkIdea } from "@/app/actions";
+import type { checkIdea } from "@/app/actions";
 import { prepareHistory } from "@/lib/prepare-history";
 import { assessedFund, checkFund } from "@/lib/check";
 import { runCheck, type Checked, type Progress as Steps } from "@/lib/run-check";
@@ -25,7 +25,11 @@ type Earlier = { checked: string; changed: boolean; lang: Locale };
 const RESULTS_HASH = "#results";
 const START: Steps = { read: false, done: [] };
 
-export function Checker({ funds, children }: { funds: FundPack[]; children: ReactNode }) {
+export function Checker({ funds, children, checkAction }: {
+  funds: FundPack[];
+  children: ReactNode;
+  checkAction: typeof checkIdea;
+}) {
   const { lang, t } = useLanguage();
   const home = useHome();
   const [step, setStep] = useState<Step>("write");
@@ -36,6 +40,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
   const moved = useRef(false);
   /** Goes up with each check, so the answers to a cancelled one are ignored. */
   const run = useRef(0);
+  const pendingSave = useRef<Promise<boolean> | null>(null);
 
   // The browser's Back button moves between steps instead of losing the idea.
   useEffect(() => {
@@ -86,12 +91,15 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
     go("checking");
     await prepareHistory(true);
     if (id !== run.current) return;
-    const request = settled(checkIdea(source.text, lang, source.shortened));
+    const request = settled(checkAction(source.text, lang, source.shortened));
     const checked = await runCheck(request, source.text, funds, lang, home.reader, (steps) => {
       if (id === run.current) setProgress(steps);
     });
     if (id !== run.current) return;
-    const saved = settled((await request)?.saved).then((ok) => ok === true);
+    // Start saving only after the cancellation window closes. Never hold up results.
+    const saved = settled((await request)?.save).then(async (save) =>
+      save !== null && await settled(save()) === true);
+    pendingSave.current = saved;
     setResult({ ...checked, source, saved });
     go("results");
   }
@@ -136,7 +144,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
         onHome={() => step === "write" ? window.scrollTo(0, 0) : step === "checking" ? cancel() : go("write")}
         showFunds={step === "write"}
       >
-        {step === "write" && <SavedIdeas onOpen={reopen} />}
+        {step === "write" && <SavedIdeas onOpen={reopen} pendingSave={() => pendingSave.current} />}
       </Header>
       <main id="main" tabIndex={-1} ref={top}>
         {step === "write" && (

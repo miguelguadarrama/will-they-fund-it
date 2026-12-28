@@ -12,7 +12,10 @@ import { useHome, useLanguage } from "./language";
 import { longDate } from "./long-date";
 
 /** The ideas checked in this browser. There are no accounts, so a code in browser storage finds them. */
-export function SavedIdeas({ onOpen }: { onOpen: (idea: Reopened) => void }) {
+export function SavedIdeas({ onOpen, pendingSave }: {
+  onOpen: (idea: Reopened) => void;
+  pendingSave: () => Promise<boolean> | null;
+}) {
   const { lang } = useLanguage();
   const { saved: s } = useHome();
   const body = useRef<HTMLDivElement>(null);
@@ -37,7 +40,11 @@ export function SavedIdeas({ onOpen }: { onOpen: (idea: Reopened) => void }) {
   async function load() {
     setFailed(false);
     setIdeas(null);
-    const list = await send(async () => await prepareHistory(false) ? listIdeas() : null);
+    const list = await send(async () => {
+      // A quick return from results must include the check that just finished.
+      await pendingSave();
+      return await prepareHistory(false) ? listIdeas() : null;
+    });
     if (list) setIdeas(list);
   }
 

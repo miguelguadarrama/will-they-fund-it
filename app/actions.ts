@@ -1,6 +1,6 @@
 "use server";
 
-import { listChecks, readCheck, recordRun, removeChecks, saveCheck } from "@/lib/backend-writes";
+import { browserHash, listChecks, readCheck, recordRun, removeChecks } from "@/lib/backend-writes";
 import { bedrockReader, MODEL_ID } from "@/lib/bedrock";
 import { checkWithAI, type IdeaCheck } from "@/lib/ai-assessment";
 import { isCode } from "@/lib/browser-code";
@@ -8,6 +8,7 @@ import { browserCode, setBrowserCode } from "@/lib/idea-cookie";
 import { getFunds } from "@/lib/funds";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { messages } from "@/lib/i18n/server";
+import { offerSave } from "@/lib/offer-save";
 import { MAX_IDEA_LENGTH } from "@/lib/read-document";
 import { reopen, savedCheck, statsResults, type Reopened, type SavedIdea } from "@/lib/saved-check";
 
@@ -33,18 +34,13 @@ export async function prepareIdeas(legacy: string | null): Promise<boolean> {
 }
 
 /**
- * Compares the applicant's full text with every listed fund. Each part of the answer is sent to the
- * browser as soon as it's ready. With the AI model off, the summary is null and the browser does its
- * own basic check. Anyone can send a request
- * here, so the text is checked first and the fund rules always come from our own list.
- *
- * Then it saves the idea for this browser and records the run. Neither can affect the check. `saved`
- * is part of the answer so that the request stays open until that's done, but the browser can
- * show the results before it finishes. Amplify can stop work left to `after()` once a response has ended.
+ * Stream the summary and each fund as soon as they're ready. Without a model the
+ * browser can still perform its basic check. Keep recording usage even on cancellation.
+ * The browser invokes the returned save action only when it reaches results.
  */
 export async function checkIdea(
   idea: string, lang: Locale = "en", shortened = false,
-): Promise<(IdeaCheck & { saved: Promise<boolean> }) | null> {
+): Promise<(IdeaCheck & { save: Promise<(() => Promise<boolean>) | null> }) | null> {
   if (typeof lang !== "string" || !isLocale(lang)) return null;
   if (typeof idea !== "string" || idea.length > MAX_IDEA_LENGTH || idea.trim().length < 20) return null;
   const started = performance.now();
@@ -58,24 +54,20 @@ export async function checkIdea(
       ? checkWithAI(idea, funds, lang, (request) => ask(request, usage))
       : { summary: Promise.resolve(null), assessments: {} };
 
-    const save = async () => {
+    const finish = async () => {
       try {
         const result = await savedCheck(check, idea, shortened === true, funds, lang, await messages(lang));
         const duration = Math.round(performance.now() - started);
-        const [saved] = await Promise.all([
-          // Without a code nobody could find the idea again or remove it, so it isn't kept.
-          code && saveCheck(code, result).catch((error) => report("Idea not saved:", error)),
-          recordRun({ duration, model: ask && MODEL_ID, usage, results: statsResults(result) })
-            .catch((error) => report("Run not recorded:", error)),
-        ]);
-        return saved === true;
+        // Keep the request open until recording finishes. Amplify can stop work left to after().
+        await recordRun({ duration, model: ask && MODEL_ID, usage, results: statsResults(result) })
+          .catch((error) => report("Run not recorded:", error));
+        return code ? offerSave(browserHash(code), result) : null;
       } catch (error) {
-        report("Check not saved:", error);
-        return false;
+        return report("Check not saved:", error);
       }
     };
 
-    return { ...check, saved: save() };
+    return { ...check, save: finish() };
   } catch (error) {
     return report("Funds not loaded for a check:", error);
   }

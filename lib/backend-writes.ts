@@ -36,14 +36,14 @@ export async function saveSubmission(submission: Submission): Promise<boolean> {
  * its hash. Expired rows are never shown, even before the scheduled clean-up deletes them.
  */
 
-const hash = (code: string) => createHash("sha256").update(code).digest("hex");
+export const browserHash = (code: string) => createHash("sha256").update(code).digest("hex");
 
 /** Enough for one visitor. Older ideas stay saved until they expire, and "remove all" includes them. */
 const LISTED = 50;
 
 export async function saveCheck(code: string, { lang, idea, shortened, summary, results }: SavedCheck): Promise<boolean> {
   const { data, error } = await writer().rpc("save_idea_check", {
-    p_browser: hash(code), p_days: RETENTION_DAYS, p_lang: lang, p_idea: idea, p_shortened: shortened,
+    p_browser: browserHash(code), p_days: RETENTION_DAYS, p_lang: lang, p_idea: idea, p_shortened: shortened,
     p_summary: summary, p_results: results,
   });
   return ok("Saving an idea", error) && data === true;
@@ -51,7 +51,7 @@ export async function saveCheck(code: string, { lang, idea, shortened, summary, 
 
 export async function listChecks(code: string): Promise<SavedIdea[] | null> {
   const { data, error } = await writer().from("idea_checks").select("id, idea, created_at, expires_at")
-    .eq("browser", hash(code)).gt("expires_at", new Date().toISOString())
+    .eq("browser", browserHash(code)).gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false }).limit(LISTED)
     .returns<{ id: string; idea: string; created_at: string; expires_at: string }[]>();
   if (!ok("Listing ideas", error) || !data) return null;
@@ -61,14 +61,14 @@ export async function listChecks(code: string): Promise<SavedIdea[] | null> {
 
 export async function readCheck(code: string, id: string): Promise<(SavedCheck & { created_at: string }) | null> {
   const { data, error } = await writer().from("idea_checks").select("lang, idea, shortened, summary, results, created_at")
-    .eq("browser", hash(code)).eq("id", id).gt("expires_at", new Date().toISOString())
+    .eq("browser", browserHash(code)).eq("id", id).gt("expires_at", new Date().toISOString())
     .returns<(SavedCheck & { created_at: string })[]>();
   return ok("Reading an idea", error) ? data?.[0] ?? null : null;
 }
 
 /** Removes one idea, or all of this browser's ideas, including any that are waiting for the clean-up. */
 export async function removeChecks(code: string, id: string | null): Promise<boolean> {
-  const mine = writer().from("idea_checks").delete().eq("browser", hash(code));
+  const mine = writer().from("idea_checks").delete().eq("browser", browserHash(code));
   const { error } = await (id === null ? mine : mine.eq("id", id));
   return ok("Removing ideas", error);
 }
