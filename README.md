@@ -171,7 +171,7 @@ aws amplifygen3 local db query "select r->>'fund' as fund, r->>'outcome' as outc
 
 For the deployed app, use `aws amplifygen3 db query "..." --env production`. `ai_calls` below one more than the number of funds means some calls failed, so the tokens and cost are too low. Never copy text from `idea_checks` into issues, tests or logs.
 
-To use another model, add it to `ai_models` with its price, date and source in a new migration, then set `BEDROCK_MODEL_ID`. A model that isn’t listed is added without a price, and its runs have no cost.
+To use another model, add it to `ai_models` with its price, date and source in a new migration, then set `BEDROCK_MODEL_ID`. A model that isn’t listed is added without a price, and its runs have no cost. Check that model’s privacy terms too, and update “How AWS handles your text” on the privacy page and `AI_PRIVACY_URL` in [lib/copy.ts](lib/copy.ts) if they differ.
 
 ## Repository layout
 

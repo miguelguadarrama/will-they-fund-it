@@ -133,7 +133,7 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await page.getByRole("dialog").getByRole("button", { name: "Privacy & terms" }).press("Enter");
   await audit("privacy");
   // The policy opens in a new tab, so the draft isn't lost.
-  const policy = page.getByRole("link", { name: "Read the full privacy policy (opens in a new tab)" });
+  const policy = page.getByRole("link", { name: "Read the full privacy and terms (opens in a new tab)" });
   assert.equal(await policy.getAttribute("href"), "/privacy");
   assert.equal(await policy.getAttribute("target"), "_blank");
   await page.keyboard.press("Escape");
@@ -151,6 +151,8 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   );
   await button("Upload").press("Enter");
   await audit("upload");
+  assert.equal(await policy.getAttribute("href"), "/privacy");
+  assert.equal(await policy.getAttribute("target"), "_blank");
   await page.locator("input[type=file]").setInputFiles({
     name: "short.txt", mimeType: "text/plain", buffer: Buffer.from("short"),
   });
