@@ -51,4 +51,5 @@ test("an idea can't close its own tags", () => {
 
 test("characters written as code are readable", () => {
   assert.equal(prose("Venezuela&rsquo;s \\u201cplan\\u201d &unknown; ", 100), "Venezuela’s “plan” &unknown;");
+  assert.equal(prose("the fund&#8217;s and Venezuela&#x2019;s &#0; &#99999999;", 100), "the fund’s and Venezuela’s &#0; &#99999999;");
 });

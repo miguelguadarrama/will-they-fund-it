@@ -58,6 +58,7 @@ test("place and applicant follow the published rules, whatever the model says", 
 test("a good finding needs the applicant's own words", () => {
   const quote = (words: string) => parse({ criterion_1: { ...met, quote: words } })!.criteria[0];
   assert.deepEqual(quote("“We held three  meetings with Herders.”"), { ...met, quote: "We held three meetings with herders." });
+  assert.equal(quote("We&#8217;ll dig wells for 200 families").quote, "We’ll dig wells for 200 families");
   assert.equal(quote("We'll dig wells").quote, "We’ll dig wells");
   assert.equal(quote("sees longer droughts... for 200 families.").quote, "sees longer droughts");
   for (const invented of ["We consulted everyone", "", "We held many meetings", "sees longer droughts... granted approval", "We held three meetings with herders. Everyone agreed."]) {
