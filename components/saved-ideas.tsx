@@ -74,9 +74,9 @@ export function SavedIdeas({ onOpen }: { onOpen: (idea: Reopened) => void }) {
           {failed && <p className="mb-3 rounded-xl bg-unclear-wash px-4 py-3 text-ink">{s.error}</p>}
           {ideas?.length === 0 && <p>{s.empty}</p>}
         </div>
+        <p className="mt-2 text-sm">{s.note}</p>
         {!!ideas?.length && (
           <>
-            <p className="text-sm">{s.note}</p>
             <ul role="list" className="mt-3 divide-y divide-line border-y border-line">
               {ideas.map(({ id, start, checked, expires }) => (
                 <li key={id} className="py-3">

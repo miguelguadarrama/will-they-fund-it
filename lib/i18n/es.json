@@ -65,7 +65,7 @@
       "loading": "Cargando tus ideas…",
       "empty": "No hay ideas guardadas en este navegador.",
       "error": "Algo ha fallado. Inténtalo de nuevo.",
-      "note": "Las ideas están vinculadas a este navegador.",
+      "note": "Solo puedes abrir estas ideas en este perfil del navegador. Quien lo use podrá verlas. Si borras los datos del sitio, perderás el acceso.",
       "saving": "Guardando tu idea…",
       "success": "Guardada en «Tus ideas» en este navegador.",
       "unsaved": "No pudimos guardar tu idea. Aún puedes ver los resultados en esta página.",

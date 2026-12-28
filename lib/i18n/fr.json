@@ -65,7 +65,7 @@
       "loading": "Chargement de vos idées…",
       "empty": "Aucune idée enregistrée dans ce navigateur.",
       "error": "Une erreur s’est produite. Veuillez réessayer.",
-      "note": "Les idées sont liées à ce navigateur.",
+      "note": "Ces idées sont accessibles uniquement dans ce profil de navigateur. Toute personne qui l’utilise peut les consulter. Si vous effacez les données du site, vous perdrez l’accès à vos idées.",
       "saving": "Enregistrement de votre idée…",
       "success": "Idée enregistrée dans « Vos idées » sur ce navigateur.",
       "unsaved": "Nous n’avons pas pu enregistrer votre idée. Vos résultats restent disponibles sur cette page.",
