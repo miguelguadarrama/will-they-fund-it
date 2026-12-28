@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { listIdeas, openIdea, removeIdeas } from "@/app/actions";
-import { browserCode } from "@/lib/browser-code";
+import { prepareHistory } from "@/lib/prepare-history";
 import { format } from "@/lib/i18n";
 import type { Reopened, SavedIdea } from "@/lib/saved-check";
 import { settled } from "@/lib/settled";
@@ -23,13 +23,11 @@ export function SavedIdeas({ onOpen }: { onOpen: (idea: Reopened) => void }) {
   const [failed, setFailed] = useState(false);
 
   /** One request at a time. Each gives null when it fails or is out of date. */
-  async function send<T>(ask: (code: string) => Promise<T | null>): Promise<T | null> {
-    const code = browserCode();
-    if (!code) return null;
+  async function send<T>(ask: () => Promise<T | null>): Promise<T | null> {
     const request = ++latest.current;
     setBusy(true);
     setFailed(false);
-    const answer = await settled(ask(code));
+    const answer = await settled(ask());
     if (request !== latest.current) return null;
     setBusy(false);
     setFailed(!answer);
@@ -38,20 +36,19 @@ export function SavedIdeas({ onOpen }: { onOpen: (idea: Reopened) => void }) {
 
   async function load() {
     setFailed(false);
-    if (!browserCode()) return setIdeas([]);
     setIdeas(null);
-    const list = await send(listIdeas);
+    const list = await send(async () => await prepareHistory(false) ? listIdeas() : null);
     if (list) setIdeas(list);
   }
 
   async function open(id: string) {
-    const idea = await send((code) => openIdea(code, id));
+    const idea = await send(() => openIdea(id));
     if (idea) onOpen(idea);
   }
 
   async function remove(id: string | null) {
     if (!confirm(id ? s.confirm : s.confirmAll)) return;
-    if (!await send((code) => removeIdeas(code, id))) return;
+    if (!await send(() => removeIdeas(id))) return;
     setIdeas((current) => id && current ? current.filter((idea) => idea.id !== id) : []);
     // The button that was pressed is gone.
     body.current?.focus();

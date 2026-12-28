@@ -62,10 +62,10 @@ To add a language, register its code and native name in [the language list](lib/
 
 **Ideas are saved for a limited time.** The server keeps each idea’s text (up to 6,000 characters) and results in the private `idea_checks` table, so people can come back to them under “Your ideas”.
 
-- There are no accounts. A random code in the browser’s storage is the only key to its ideas, and the table holds only a hash of it. If browser storage is blocked, the check works but the idea isn’t saved.
+- There are no accounts. A random code in a host-only, Secure, HttpOnly cookie is the only key to this browser’s ideas. The table holds only its hash. The first check or history visit moves an older localStorage code into the cookie after confirming it came back. If cookies are blocked, the check works but the idea isn’t saved.
 - `RETENTION_DAYS` in [lib/copy.ts](lib/copy.ts) sets the period and the number in the privacy text. Each row keeps its own `expires_at`, so a change doesn’t affect ideas already saved.
 - The app hides expired ideas. [A script](scripts/delete-expired-ideas.sh) that runs on a schedule deletes them.
-- At most about 500 ideas from the same UTC day are kept at once, to protect storage. The page doesn’t wait for the save, and a failed save doesn’t affect the results.
+- At most about 500 ideas from the same UTC day are kept at once, to protect storage. The page doesn’t wait for the save, and tells the visitor whether the idea was saved.
 
 **Runs are recorded for good.** Each check adds a row to `check_stats`: duration, model, tokens, estimated cost and the outcome for each fund. It has nothing from the idea or the browser, and the server can’t change or delete rows. At most about 10,000 runs are recorded per UTC day, to protect storage. The cost comes from the model’s price in `ai_models` at the time of the run.
 

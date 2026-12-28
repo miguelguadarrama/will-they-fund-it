@@ -3,7 +3,7 @@
 import { useHome, useLanguage } from "./language";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { checkIdea } from "@/app/actions";
-import { ensureBrowserCode } from "@/lib/browser-code";
+import { prepareHistory } from "@/lib/prepare-history";
 import { assessedFund, checkFund } from "@/lib/check";
 import { runCheck, type Checked, type Progress as Steps } from "@/lib/run-check";
 import { settled } from "@/lib/settled";
@@ -84,12 +84,14 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
     const id = ++run.current;
     setProgress(START);
     go("checking");
-    const request = await settled(checkIdea(source.text, lang, ensureBrowserCode(), source.shortened));
-    const checked = await runCheck(Promise.resolve(request), source.text, funds, lang, home.reader, (steps) => {
+    await prepareHistory(true);
+    if (id !== run.current) return;
+    const request = settled(checkIdea(source.text, lang, source.shortened));
+    const checked = await runCheck(request, source.text, funds, lang, home.reader, (steps) => {
       if (id === run.current) setProgress(steps);
     });
     if (id !== run.current) return;
-    const saved = settled(request?.saved).then((ok) => ok === true);
+    const saved = settled((await request)?.saved).then((ok) => ok === true);
     setResult({ ...checked, source, saved });
     go("results");
   }

@@ -22,7 +22,7 @@ export default async function Privacy({ params }: Props) {
     { title: p.idea, text: [format(t.privacy, { days }) + " " + t.document, format(p.saved, { days }), t.ai, t.sensitive] },
     { title: p.adding, text: [p.store] },
     { title: p.statistics, text: [p.usage, p.analytics] },
-    { title: p.cookies, text: [p.cookie, p.logs] },
+    { title: p.cookies, text: [format(p.cookie, { days }), p.logs] },
     { title: t.use, text: [t.termsBody] },
   ];
   return (
