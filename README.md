@@ -64,7 +64,7 @@ To add a language, register its code and native name in [the language list](lib/
 
 - There are no accounts. A random code in the browser’s storage is the only key to its ideas, and the table holds only a hash of it. If browser storage is blocked, the check works but the idea isn’t saved.
 - `RETENTION_DAYS` in [lib/copy.ts](lib/copy.ts) sets the period and the number in the privacy text. Each row keeps its own `expires_at`, so a change doesn’t affect ideas already saved.
-- The app hides expired ideas. **It doesn’t delete them.** A daily job outside this repo has to run `delete from idea_checks where expires_at <= now()`.
+- The app hides expired ideas. [A script](scripts/delete-expired-ideas.sh) that runs on a schedule deletes them.
 - At most about 500 ideas from the same UTC day are kept at once, to protect storage. The page doesn’t wait for the save, and a failed save doesn’t affect the results.
 
 **Runs are recorded for good.** Each check adds a row to `check_stats`: duration, model, tokens, estimated cost and the outcome for each fund. It has nothing from the idea or the browser, and the server can’t change or delete rows. At most about 10,000 runs are recorded per UTC day, to protect storage. The cost comes from the model’s price in `ai_models` at the time of the run.
@@ -186,6 +186,7 @@ To use another model, add it to `ai_models` with its price, date and source in a
 | `lib/check.ts` | Builds each fund's result, including the basic check without AI |
 | `lib/submission.ts` | Checks the details a fund sends |
 | `app/add-fund/` | The form for funds, and the action that saves it |
+| `scripts/delete-expired-ideas.sh` | Deletes ideas past their promised date. Runs on a schedule |
 | `components/` | The three steps (composer, progress, results) and the fund form |
 | `amplify.jsonc` | AWS Amplify Gen 3 build and backend settings |
 

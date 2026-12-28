@@ -33,7 +33,7 @@ export async function saveSubmission(submission: Submission): Promise<boolean> {
 
 /*
  * Saved ideas. The code from the browser is the only key to them, so every query has to filter by
- * its hash. Expired rows are never shown, even before the daily clean-up deletes them.
+ * its hash. Expired rows are never shown, even before the scheduled clean-up deletes them.
  */
 
 const hash = (code: string) => createHash("sha256").update(code).digest("hex");
