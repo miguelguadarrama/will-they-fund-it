@@ -62,10 +62,10 @@ To add a language, register its code and native name in [the language list](lib/
 
 **Ideas are saved for a limited time.** The server keeps each idea’s text (up to 6,000 characters) and results in the private `idea_checks` table, so people can come back to them under “Your ideas”.
 
-- There are no accounts. A random code in the browser’s storage is the only key to its ideas, and the table holds only a hash of it. If browser storage is blocked, the check works but the idea isn’t saved.
+- There are no accounts. A random code in a host-only, Secure, HttpOnly cookie is the only key to this browser’s ideas. The table holds only its hash. The first check or history visit moves an older localStorage code into the cookie after confirming it came back. If cookies are blocked, the check works but the idea isn’t saved.
 - `RETENTION_DAYS` in [lib/copy.ts](lib/copy.ts) sets the period and the number in the privacy text. Each row keeps its own `expires_at`, so a change doesn’t affect ideas already saved.
 - The app hides expired ideas. [A script](scripts/delete-expired-ideas.sh) that runs on a schedule deletes them.
-- At most about 500 ideas from the same UTC day are kept at once, to protect storage. The page doesn’t wait for the save, and a failed save doesn’t affect the results.
+- At most about 500 ideas from the same UTC day are kept at once, to protect storage. Once results are ready, the browser calls a short-lived Next.js Server Action to save the check and shows whether it succeeded. Cancelling before results skips the save. Calls already in progress may finish and are still counted.
 
 **Runs are recorded for good.** Each check adds a row to `check_stats`: duration, model, tokens, estimated cost and the outcome for each fund. It has nothing from the idea or the browser, and the server can’t change or delete rows. At most about 10,000 runs are recorded per UTC day, to protect storage. The cost comes from the model’s price in `ai_models` at the time of the run.
 
@@ -108,6 +108,11 @@ The test runs axe in Chromium in all six languages, follows keyboard focus throu
 and checks for horizontal scrolling at narrow widths and with enlarged, spaced text.
 It blocks the AI request and uses an incomplete fund form to exercise validation without saving a listing.
 Also try the flow with a screen reader to check how the prompts, errors and results sound.
+
+To test saved ideas, start the local app with `BEDROCK_REGION='' aws amplifygen3 local run` (an empty
+value overrides `.env.local`), then run `APP_URL=http://localhost:3000 pnpm test:history` with its port.
+This suite submits fictional ideas, so enabling Bedrock would incur charges. It checks migration,
+browser isolation, cancellation, failed saves, blocked cookies and deletion across tabs.
 
 With the Docker stack running, use a second terminal for integration checks and a production build. The local tests check public reads, private access restrictions and the daily limit in a rolled-back transaction. They never call Bedrock.
 

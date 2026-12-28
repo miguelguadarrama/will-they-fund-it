@@ -2,10 +2,11 @@
 
 import { useHome, useLanguage } from "./language";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { checkIdea } from "@/app/actions";
-import { ensureBrowserCode } from "@/lib/browser-code";
+import type { checkIdea } from "@/app/actions";
+import { prepareHistory } from "@/lib/prepare-history";
 import { assessedFund, checkFund } from "@/lib/check";
 import { runCheck, type Checked, type Progress as Steps } from "@/lib/run-check";
+import { settled } from "@/lib/settled";
 import type { Reopened } from "@/lib/saved-check";
 import type { Locale } from "@/lib/i18n";
 import type { FundPack } from "@/lib/types";
@@ -14,6 +15,7 @@ import { Header } from "./header";
 import { Composer } from "./composer";
 import { Progress } from "./progress";
 import { Results } from "./results";
+import { useIdeaRemoval } from "./idea-removal";
 import { SavedIdeas } from "./saved-ideas";
 
 type Step = "write" | "checking" | "results";
@@ -24,17 +26,39 @@ type Earlier = { checked: string; changed: boolean; lang: Locale };
 const RESULTS_HASH = "#results";
 const START: Steps = { read: false, done: [] };
 
-export function Checker({ funds, children }: { funds: FundPack[]; children: ReactNode }) {
+export function Checker({ funds, children, checkAction }: {
+  funds: FundPack[];
+  children: ReactNode;
+  checkAction: typeof checkIdea;
+}) {
   const { lang, t } = useLanguage();
   const home = useHome();
   const [step, setStep] = useState<Step>("write");
   const [text, setText] = useState("");
   const [progress, setProgress] = useState(START);
-  const [result, setResult] = useState<(Checked & { source: Source; earlier?: Earlier }) | null>(null);
+  const [result, setResult] = useState<(Checked & {
+    source: Source; ideaId?: string; saved?: Promise<boolean>; earlier?: Earlier;
+  }) | null>(null);
+  const draftId = useRef<string | undefined>(undefined);
   const top = useRef<HTMLElement>(null);
   const moved = useRef(false);
   /** Goes up with each check, so the answers to a cancelled one are ignored. */
   const run = useRef(0);
+  const pendingSave = useRef<Promise<boolean> | null>(null);
+
+  useIdeaRemoval((ids) => {
+    if (draftId.current && ids.includes(draftId.current)) {
+      draftId.current = undefined;
+      setText("");
+    }
+    if (!result?.ideaId || !ids.includes(result.ideaId)) return;
+    setResult(null);
+    if (step === "results") {
+      moved.current = true;
+      window.history.replaceState(null, "", window.location.pathname);
+      setStep("write");
+    }
+  });
 
   // The browser's Back button moves between steps instead of losing the idea.
   useEffect(() => {
@@ -83,17 +107,26 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
     const id = ++run.current;
     setProgress(START);
     go("checking");
-    const checked = await runCheck(checkIdea(source.text, lang, ensureBrowserCode(), source.shortened), source.text, funds, lang, home.reader, (steps) => {
+    await prepareHistory(true);
+    if (id !== run.current) return;
+    const request = settled(checkAction(source.text, lang, source.shortened));
+    const checked = await runCheck(request, source.text, funds, lang, home.reader, (steps) => {
       if (id === run.current) setProgress(steps);
     });
     if (id !== run.current) return;
-    setResult({ ...checked, source });
+    // Start saving only after the cancellation window closes. Never hold up results.
+    const response = await request;
+    const saved = settled(response?.save).then(async (save) =>
+      save !== null && await settled(save()) === true);
+    pendingSave.current = saved;
+    if (!source.document) draftId.current = response?.id;
+    setResult({ ...checked, source, ideaId: response?.id, saved });
     go("results");
   }
 
-  function reopen({ text, shortened, lang, checked, revisions, ...saved }: Reopened) {
+  function reopen(ideaId: string, { text, shortened, lang, checked, revisions, ...saved }: Reopened) {
     setResult({
-      ...saved,
+      ...saved, ideaId,
       source: { text, document: false, shortened },
       earlier: {
         checked, lang,
@@ -115,10 +148,14 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
     // Here the text comes from a saved idea, so the draft may be a different one.
     if (result?.earlier && text !== result.source.text) {
       if (text && !confirm(home.saved.replace)) return;
+      draftId.current = result.ideaId;
       setText(result.source.text);
     }
     // A document's text can be edited too, unless that would replace a draft.
-    if (result?.source.document && !text) setText(result.source.text);
+    if (result?.source.document && !text) {
+      draftId.current = result.ideaId;
+      setText(result.source.text);
+    }
     go("write");
   }
 
@@ -131,12 +168,12 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
         onHome={() => step === "write" ? window.scrollTo(0, 0) : step === "checking" ? cancel() : go("write")}
         showFunds={step === "write"}
       >
-        {step === "write" && <SavedIdeas onOpen={reopen} />}
+        {step === "write" && <SavedIdeas onOpen={reopen} pendingSave={() => pendingSave.current} />}
       </Header>
       <main id="main" tabIndex={-1} ref={top}>
         {step === "write" && (
           <>
-            <Composer text={text} onChange={setText}
+            <Composer text={text} onChange={(value) => { draftId.current = undefined; setText(value); }}
               onSubmit={() => check({ text, document: false, shortened: false })}
               onDocument={(document, shortened) => check({ text: document, document: true, shortened })} />
             {children}
@@ -147,6 +184,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
           <Results
             summary={result.summary}
             shortened={result.source.shortened}
+            saved={result.saved}
             earlier={result.earlier}
             results={funds.map((fund) => {
               const assessment = result.assessments[fund.id];
@@ -156,6 +194,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
             })}
             onEdit={edit}
             onRestart={() => {
+              draftId.current = undefined;
               setText("");
               setResult(null);
               go("write");

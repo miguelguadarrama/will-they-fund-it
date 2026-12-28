@@ -2,6 +2,7 @@ import { HomeMessages } from "@/components/language";
 import { APP_NAME } from "@/lib/copy";
 import { language, messages } from "@/lib/i18n/server";
 import { AddFund } from "@/components/add-fund";
+import { checkIdea } from "./actions";
 import { Checker } from "@/components/checker";
 import { FundList } from "@/components/fund-list";
 import { getFunds } from "@/lib/funds";
@@ -22,7 +23,8 @@ export default async function Home({ params }: Props) {
   const [t, funds] = await Promise.all([messages(lang), getFunds(lang)]);
   return (
     <HomeMessages value={t.home}>
-      <Checker funds={funds}>
+      {/* Passing the action from the page registers its nested save action with Next. */}
+      <Checker funds={funds} checkAction={checkIdea}>
         <FundList funds={funds} t={t} />
         <AddFund lang={lang} t={t} />
       </Checker>

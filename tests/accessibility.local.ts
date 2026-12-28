@@ -11,10 +11,6 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({ baseURL: url.origin, reducedMotion: "reduce" });
-  await page.route("**/*", (route) =>
-    route.request().method() === "POST" && new URL(route.request().url()).pathname.split("/").pop() !== "add-fund"
-      ? route.abort() : route.continue(),
-  );
   await page.addInitScript({ content: axe.source });
 
   const button = (name: string | RegExp) => page.getByRole("button", { name });
@@ -141,10 +137,14 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await page.keyboard.press("Escape");
 
   await button("Your ideas").press("Enter");
-  assert.ok(await page.getByText("No saved ideas in this browser.").isVisible());
+  await page.getByText("No saved ideas in this browser.").waitFor();
   await audit("no saved ideas");
   await page.keyboard.press("Escape");
 
+  await page.route("**/*", (route) =>
+    route.request().method() === "POST" && new URL(route.request().url()).pathname.split("/").pop() !== "add-fund"
+      ? route.abort() : route.continue(),
+  );
   await button("Upload").press("Enter");
   await audit("upload");
   await page.locator("input[type=file]").setInputFiles({
