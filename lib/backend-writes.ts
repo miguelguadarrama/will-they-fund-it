@@ -41,9 +41,9 @@ export const browserHash = (code: string) => createHash("sha256").update(code).d
 /** Enough for one visitor. Older ideas stay saved until they expire, and "remove all" includes them. */
 const LISTED = 50;
 
-export async function saveCheck(code: string, { lang, idea, shortened, summary, results }: SavedCheck): Promise<boolean> {
+export async function saveCheck(code: string, id: string, { lang, idea, shortened, summary, results }: SavedCheck): Promise<boolean> {
   const { data, error } = await writer().rpc("save_idea_check", {
-    p_browser: browserHash(code), p_days: RETENTION_DAYS, p_lang: lang, p_idea: idea, p_shortened: shortened,
+    p_id: id, p_browser: browserHash(code), p_days: RETENTION_DAYS, p_lang: lang, p_idea: idea, p_shortened: shortened,
     p_summary: summary, p_results: results,
   });
   return ok("Saving an idea", error) && data === true;
@@ -67,10 +67,11 @@ export async function readCheck(code: string, id: string): Promise<(SavedCheck &
 }
 
 /** Removes one idea, or all of this browser's ideas, including any that are waiting for the clean-up. */
-export async function removeChecks(code: string, id: string | null): Promise<boolean> {
+export async function removeChecks(code: string, id: string | null): Promise<string[] | null> {
   const mine = writer().from("idea_checks").delete().eq("browser", browserHash(code));
-  const { error } = await (id === null ? mine : mine.eq("id", id));
-  return ok("Removing ideas", error);
+  const { data, error } = await (id === null ? mine : mine.eq("id", id))
+    .select("id").returns<{ id: string }[]>();
+  return ok("Removing ideas", error) && data ? data.map((row) => row.id) : null;
 }
 
 /** Kept for good, so it has nothing from the idea and nothing that leads back to it or the browser. */

@@ -7,13 +7,14 @@ import { format } from "@/lib/i18n";
 import type { Reopened, SavedIdea } from "@/lib/saved-check";
 import { settled } from "@/lib/settled";
 import { Icon } from "./icon";
+import { notifyRemoval, useIdeaRemoval } from "./idea-removal";
 import { InfoDialog } from "./info-dialog";
 import { useHome, useLanguage } from "./language";
 import { longDate } from "./long-date";
 
 /** The ideas checked in this browser. There are no accounts, so a code in browser storage finds them. */
 export function SavedIdeas({ onOpen, pendingSave }: {
-  onOpen: (idea: Reopened) => void;
+  onOpen: (id: string, idea: Reopened) => void;
   pendingSave: () => Promise<boolean> | null;
 }) {
   const { lang } = useLanguage();
@@ -50,20 +51,35 @@ export function SavedIdeas({ onOpen, pendingSave }: {
 
   async function open(id: string) {
     const idea = await send(() => openIdea(id));
-    if (idea) onOpen(idea);
-  }
-
-  async function remove(id: string | null) {
-    if (!confirm(id ? s.confirm : s.confirmAll)) return;
-    if (!await send(() => removeIdeas(id))) return;
-    setIdeas((current) => id && current ? current.filter((idea) => idea.id !== id) : []);
-    // The button that was pressed is gone.
-    body.current?.focus();
+    if (idea) onOpen(id, idea);
   }
 
   function close() {
     latest.current++;
     setBusy(false);
+  }
+
+  useIdeaRemoval((ids) => {
+    // Discard late reads of a removed idea. A pending list needs a fresh snapshot.
+    if (busy && !ideas) {
+      void load();
+      return;
+    }
+    close();
+    setIdeas((current) => current?.filter((idea) => !ids.includes(idea.id)) ?? null);
+  });
+
+  async function remove(id: string | null) {
+    if (!confirm(id ? s.confirm : s.confirmAll)) return;
+    await send(async () => {
+      const removed = await removeIdeas(id);
+      if (removed) {
+        // A missing row was already removed in another tab.
+        notifyRemoval(id ? [id] : removed);
+        body.current?.focus();
+      }
+      return removed;
+    });
   }
 
   return (

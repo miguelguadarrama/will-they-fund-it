@@ -40,12 +40,13 @@ export async function prepareIdeas(legacy: string | null): Promise<boolean> {
  */
 export async function checkIdea(
   idea: string, lang: Locale = "en", shortened = false,
-): Promise<(IdeaCheck & { save: Promise<(() => Promise<boolean>) | null> }) | null> {
+): Promise<(IdeaCheck & { id: string; save: Promise<(() => Promise<boolean>) | null> }) | null> {
   if (typeof lang !== "string" || !isLocale(lang)) return null;
   if (typeof idea !== "string" || idea.length > MAX_IDEA_LENGTH || idea.trim().length < 20) return null;
   const started = performance.now();
 
   try {
+    const id = crypto.randomUUID();
     const code = await browserCode();
     // The model reads the original English rules, which the translations are based on.
     const funds = await getFunds("en");
@@ -61,13 +62,13 @@ export async function checkIdea(
         // Keep the request open until recording finishes. Amplify can stop work left to after().
         await recordRun({ duration, model: ask && MODEL_ID, usage, results: statsResults(result) })
           .catch((error) => report("Run not recorded:", error));
-        return code ? offerSave(browserHash(code), result) : null;
+        return code ? offerSave(browserHash(code), id, result) : null;
       } catch (error) {
         return report("Check not saved:", error);
       }
     };
 
-    return { ...check, save: finish() };
+    return { ...check, id, save: finish() };
   } catch (error) {
     return report("Funds not loaded for a check:", error);
   }
@@ -93,9 +94,9 @@ export async function openIdea(id: string): Promise<Reopened | null> {
   }
 }
 
-/** Removes one saved idea, or all of this browser's with a null `id`. Says whether it worked. */
-export async function removeIdeas(id: string | null): Promise<boolean> {
+/** Removes one saved idea, or all of this browser's with a null `id`. Returns the removed IDs. */
+export async function removeIdeas(id: string | null): Promise<string[] | null> {
   const code = await browserCode();
-  if (!code || (id !== null && !isId(id))) return false;
-  return await removeChecks(code, id).catch((error) => report("Ideas not removed:", error)) ?? false;
+  if (!code || (id !== null && !isId(id))) return null;
+  return removeChecks(code, id).catch((error) => report("Ideas not removed:", error));
 }

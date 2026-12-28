@@ -15,6 +15,7 @@ import { Header } from "./header";
 import { Composer } from "./composer";
 import { Progress } from "./progress";
 import { Results } from "./results";
+import { useIdeaRemoval } from "./idea-removal";
 import { SavedIdeas } from "./saved-ideas";
 
 type Step = "write" | "checking" | "results";
@@ -35,12 +36,29 @@ export function Checker({ funds, children, checkAction }: {
   const [step, setStep] = useState<Step>("write");
   const [text, setText] = useState("");
   const [progress, setProgress] = useState(START);
-  const [result, setResult] = useState<(Checked & { source: Source; saved?: Promise<boolean>; earlier?: Earlier }) | null>(null);
+  const [result, setResult] = useState<(Checked & {
+    source: Source; ideaId?: string; saved?: Promise<boolean>; earlier?: Earlier;
+  }) | null>(null);
+  const draftId = useRef<string | undefined>(undefined);
   const top = useRef<HTMLElement>(null);
   const moved = useRef(false);
   /** Goes up with each check, so the answers to a cancelled one are ignored. */
   const run = useRef(0);
   const pendingSave = useRef<Promise<boolean> | null>(null);
+
+  useIdeaRemoval((ids) => {
+    if (draftId.current && ids.includes(draftId.current)) {
+      draftId.current = undefined;
+      setText("");
+    }
+    if (!result?.ideaId || !ids.includes(result.ideaId)) return;
+    setResult(null);
+    if (step === "results") {
+      moved.current = true;
+      window.history.replaceState(null, "", window.location.pathname);
+      setStep("write");
+    }
+  });
 
   // The browser's Back button moves between steps instead of losing the idea.
   useEffect(() => {
@@ -97,16 +115,18 @@ export function Checker({ funds, children, checkAction }: {
     });
     if (id !== run.current) return;
     // Start saving only after the cancellation window closes. Never hold up results.
-    const saved = settled((await request)?.save).then(async (save) =>
+    const response = await request;
+    const saved = settled(response?.save).then(async (save) =>
       save !== null && await settled(save()) === true);
     pendingSave.current = saved;
-    setResult({ ...checked, source, saved });
+    if (!source.document) draftId.current = response?.id;
+    setResult({ ...checked, source, ideaId: response?.id, saved });
     go("results");
   }
 
-  function reopen({ text, shortened, lang, checked, revisions, ...saved }: Reopened) {
+  function reopen(ideaId: string, { text, shortened, lang, checked, revisions, ...saved }: Reopened) {
     setResult({
-      ...saved,
+      ...saved, ideaId,
       source: { text, document: false, shortened },
       earlier: {
         checked, lang,
@@ -128,10 +148,14 @@ export function Checker({ funds, children, checkAction }: {
     // Here the text comes from a saved idea, so the draft may be a different one.
     if (result?.earlier && text !== result.source.text) {
       if (text && !confirm(home.saved.replace)) return;
+      draftId.current = result.ideaId;
       setText(result.source.text);
     }
     // A document's text can be edited too, unless that would replace a draft.
-    if (result?.source.document && !text) setText(result.source.text);
+    if (result?.source.document && !text) {
+      draftId.current = result.ideaId;
+      setText(result.source.text);
+    }
     go("write");
   }
 
@@ -149,7 +173,7 @@ export function Checker({ funds, children, checkAction }: {
       <main id="main" tabIndex={-1} ref={top}>
         {step === "write" && (
           <>
-            <Composer text={text} onChange={setText}
+            <Composer text={text} onChange={(value) => { draftId.current = undefined; setText(value); }}
               onSubmit={() => check({ text, document: false, shortened: false })}
               onDocument={(document, shortened) => check({ text: document, document: true, shortened })} />
             {children}
@@ -170,6 +194,7 @@ export function Checker({ funds, children, checkAction }: {
             })}
             onEdit={edit}
             onRestart={() => {
+              draftId.current = undefined;
               setText("");
               setResult(null);
               go("write");
