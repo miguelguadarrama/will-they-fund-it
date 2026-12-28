@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 320" preserveAspectRatio="none">
   <style>
+    /* Keep the terrain full width. As in hills.svg, scale details by (height × 1440/320) / width. */
+    #turbine, #acacia, #tree, .school {
+      transform: scaleX(min(1, tan(atan2(450vh, 100vw))));
+    }
+    /* Keep the tank and roof connected under the sun. */
+    .school { transform-origin: 1168px 0 }
     @media (prefers-color-scheme: dark) {
       :root { filter: brightness(.5) saturate(.8) hue-rotate(24deg) }
       #classroom [fill="#265f4f"] { fill: #ffcc7e }
@@ -65,11 +71,15 @@
     <use xlink:href="#tree" transform="translate(1305 191) scale(.8)"/>
   </g>
   <path fill="#d6df98" d="M953 229q55-44 233-44h254v83Z"/>
-  <use xlink:href="#classroom" transform="translate(1132 197)"/>
-  <path fill="#40845d" d="M1263 197q1-10 10-8c4-14 23-13 27-2q10-3 14 8Z"/>
+  <g class="school">
+    <use xlink:href="#classroom" transform="translate(1132 197)"/>
+    <path fill="#40845d" d="M1263 197q1-10 10-8c4-14 23-13 27-2q10-3 14 8Z"/>
+  </g>
   <path fill="#a9cd87" d="M946 225q62-26 208-24t286-23v84Z"/>
-  <use xlink:href="#tank" transform="translate(1084 217)"/>
-  <path fill="none" stroke="#355d58" stroke-width="5" stroke-linejoin="round" d="M1130 155h-46v5"/>
+  <g class="school">
+    <use xlink:href="#tank" transform="translate(1084 217)"/>
+    <path fill="none" stroke="#355d58" stroke-width="5" stroke-linejoin="round" d="M1130 155h-46v5"/>
+  </g>
   <path fill="#f0cd71" d="M793 255c238-26 407-51 647-77v142H895q-41-36-174-56Z"/>
   <path fill="#e4ae54" d="M858 248c256-17 380-34 582-52v124h-379Q975 253 858 248"/>
   <path fill="none" stroke="#fae398" stroke-width="3" d="M945 248q235-18 460-43m-411 50q195-13 406-33"/>
