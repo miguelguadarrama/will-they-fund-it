@@ -6,6 +6,7 @@ import { checkIdea } from "@/app/actions";
 import { ensureBrowserCode } from "@/lib/browser-code";
 import { assessedFund, checkFund } from "@/lib/check";
 import { runCheck, type Checked, type Progress as Steps } from "@/lib/run-check";
+import { settled } from "@/lib/settled";
 import type { Reopened } from "@/lib/saved-check";
 import type { Locale } from "@/lib/i18n";
 import type { FundPack } from "@/lib/types";
@@ -30,7 +31,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
   const [step, setStep] = useState<Step>("write");
   const [text, setText] = useState("");
   const [progress, setProgress] = useState(START);
-  const [result, setResult] = useState<(Checked & { source: Source; earlier?: Earlier }) | null>(null);
+  const [result, setResult] = useState<(Checked & { source: Source; saved?: Promise<boolean>; earlier?: Earlier }) | null>(null);
   const top = useRef<HTMLElement>(null);
   const moved = useRef(false);
   /** Goes up with each check, so the answers to a cancelled one are ignored. */
@@ -83,11 +84,13 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
     const id = ++run.current;
     setProgress(START);
     go("checking");
-    const checked = await runCheck(checkIdea(source.text, lang, ensureBrowserCode(), source.shortened), source.text, funds, lang, home.reader, (steps) => {
+    const request = await settled(checkIdea(source.text, lang, ensureBrowserCode(), source.shortened));
+    const checked = await runCheck(Promise.resolve(request), source.text, funds, lang, home.reader, (steps) => {
       if (id === run.current) setProgress(steps);
     });
     if (id !== run.current) return;
-    setResult({ ...checked, source });
+    const saved = settled(request?.saved).then((ok) => ok === true);
+    setResult({ ...checked, source, saved });
     go("results");
   }
 
@@ -147,6 +150,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
           <Results
             summary={result.summary}
             shortened={result.source.shortened}
+            saved={result.saved}
             earlier={result.earlier}
             results={funds.map((fund) => {
               const assessment = result.assessments[fund.id];

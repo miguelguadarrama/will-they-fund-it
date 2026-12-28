@@ -27,12 +27,12 @@ function report(what: string, error: unknown): null {
  * here, so the text is checked first and the fund rules always come from our own list.
  *
  * Then it saves the idea for this browser and records the run. Neither can affect the check. `saved`
- * is part of the answer so that the request stays open until that's done, but the browser doesn't
- * wait for it. Amplify can stop work left to `after()` once a response has ended.
+ * is part of the answer so that the request stays open until that's done, but the browser can
+ * show the results before it finishes. Amplify can stop work left to `after()` once a response has ended.
  */
 export async function checkIdea(
   idea: string, lang: Locale = "en", code: string | null = null, shortened = false,
-): Promise<(IdeaCheck & { saved: Promise<void> }) | null> {
+): Promise<(IdeaCheck & { saved: Promise<boolean> }) | null> {
   if (typeof lang !== "string" || !isLocale(lang)) return null;
   if (typeof idea !== "string" || idea.length > MAX_IDEA_LENGTH || idea.trim().length < 20) return null;
   const started = performance.now();
@@ -49,14 +49,16 @@ export async function checkIdea(
       try {
         const result = await savedCheck(check, idea, shortened === true, funds, lang, await messages(lang));
         const duration = Math.round(performance.now() - started);
-        await Promise.all([
+        const [saved] = await Promise.all([
           // Without a code nobody could find the idea again or remove it, so it isn't kept.
           isCode(code) && saveCheck(code, result).catch((error) => report("Idea not saved:", error)),
           recordRun({ duration, model: ask && MODEL_ID, usage, results: statsResults(result) })
             .catch((error) => report("Run not recorded:", error)),
         ]);
+        return saved === true;
       } catch (error) {
         report("Check not saved:", error);
+        return false;
       }
     };
 

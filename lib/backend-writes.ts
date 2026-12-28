@@ -41,12 +41,12 @@ const hash = (code: string) => createHash("sha256").update(code).digest("hex");
 /** Enough for one visitor. Older ideas stay saved until they expire, and "remove all" includes them. */
 const LISTED = 50;
 
-export async function saveCheck(code: string, { lang, idea, shortened, summary, results }: SavedCheck): Promise<void> {
+export async function saveCheck(code: string, { lang, idea, shortened, summary, results }: SavedCheck): Promise<boolean> {
   const { data, error } = await writer().rpc("save_idea_check", {
     p_browser: hash(code), p_days: RETENTION_DAYS, p_lang: lang, p_idea: idea, p_shortened: shortened,
     p_summary: summary, p_results: results,
   });
-  if (ok("Saving an idea", error) && data !== true) console.error("Idea not saved: daily limit reached");
+  return ok("Saving an idea", error) && data === true;
 }
 
 export async function listChecks(code: string): Promise<SavedIdea[] | null> {

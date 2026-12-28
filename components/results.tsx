@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, Suspense, use, useContext, useState } from "react";
 import { format, type Locale } from "@/lib/i18n";
 import { useHome, useLanguage } from "./language";
 import type { Assessment, FundPack, FundResult, Outcome, Summary } from "@/lib/types";
@@ -71,9 +71,15 @@ function Preview({ result: { fund, checks, outcome } }: { result: FundResult }) 
   return reasons.slice(0, 2).join(" · ");
 }
 
+function SaveStatus({ saved }: { saved: Promise<boolean> }) {
+  const { saved: s } = useHome();
+  return use(saved) ? s.success : s.unsaved;
+}
+
 export function Results({
   summary,
   shortened,
+  saved,
   earlier,
   results,
   onEdit,
@@ -81,6 +87,7 @@ export function Results({
 }: {
   summary: Summary;
   shortened: boolean;
+  saved?: Promise<boolean>;
   /** Set when a saved check is shown again. */
   earlier?: { checked: string; changed: boolean; lang: Locale };
   results: FundResult[];
@@ -93,7 +100,7 @@ export function Results({
   const fits = ordered.filter((r) => r.outcome === "could-fit" || r.outcome === "with-partner");
   const [expanded, setExpanded] = useState<Map<string, "open" | "jump">>(() => new Map(fits.map((r) => [r.fund.id, "open"])));
   const { lang, t } = useLanguage();
-  const { result: r, fallback } = useHome();
+  const { result: r, fallback, saved: messages } = useHome();
   const names = countryNames(lang);
   const list = new Intl.ListFormat(lang);
   const details = [
@@ -125,6 +132,11 @@ export function Results({
           <button type="button" className="btn-quiet" onClick={onRestart}>{r.restart}</button>
         </div>
       </div>
+      {saved && (
+        <p role="status" className="mt-2 text-sm text-soft">
+          <Suspense fallback={messages.saving}><SaveStatus saved={saved} /></Suspense>
+        </p>
+      )}
       {shortened && (
         <p className="mt-4 rounded-xl bg-unclear-wash px-5 py-3">
           {r.short}
