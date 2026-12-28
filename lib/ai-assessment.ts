@@ -1,4 +1,4 @@
-import { formRequest, listOf, object, oneOf, prose, record, text, wrapIdea, type Ask } from "./ai-form.ts";
+import { decoded, formRequest, listOf, object, oneOf, prose, record, text, wrapIdea, type Ask } from "./ai-form.ts";
 import { parseSummary, summaryRequest } from "./ai-summary.ts";
 import { eligibility } from "./check.ts";
 import { languages, type Locale } from "./i18n/index.ts";
@@ -127,7 +127,7 @@ function verified(quote: unknown, idea: string): string | undefined {
     const match = new RegExp(escaped.join("\\s+"), "iu").exec(source);
     return match ? idea.slice(match.index, match.index + match[0].length) : undefined;
   };
-  const clean = punctuation(quote).replaceAll("&lt;", "<");
+  const clean = punctuation(decoded(quote));
   const whole = passage(clean);
   if (whole) return whole;
   // For joined passages, require every fragment to be real before displaying the longest.

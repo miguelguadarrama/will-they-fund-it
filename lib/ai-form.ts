@@ -34,10 +34,21 @@ export const wrapIdea = (idea: string) => `<idea>\n${idea.replace(/<\/?idea>/gi,
 
 export const record = (value: unknown) => (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
 
-const ENTITIES: Record<string, string> = { rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", quot: '"', apos: "'", amp: "&", nbsp: " " };
+const ENTITIES: Record<string, string> = {
+  rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", quot: '"', apos: "'", amp: "&", nbsp: " ",
+  lt: "<", gt: ">", ndash: "–", mdash: "—", hellip: "…",
+};
 
-/** Text for people to read. Models sometimes write a character as code, such as &rsquo; or \\u2019. */
-export const prose = (value: unknown, max: number) => typeof value !== "string" ? "" : value
+/** Models sometimes write a character as code, such as &rsquo;, &#8217;, &#x2019; or \\u2019. */
+export const decoded = (value: string) => value
   .replace(/\\u([\da-f]{4})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-  .replace(/&(\w+);/g, (match, name) => Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : match)
-  .trim().slice(0, max);
+  .replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (match, hex, decimal, name) => {
+    if (name) return Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : match;
+    const code = hex ? parseInt(hex, 16) : Number(decimal);
+    // Leave control characters and impossible numbers as they are.
+    return code >= 32 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+  });
+
+/** Text for people to read. */
+export const prose = (value: unknown, max: number) =>
+  typeof value !== "string" ? "" : decoded(value).trim().slice(0, max);
