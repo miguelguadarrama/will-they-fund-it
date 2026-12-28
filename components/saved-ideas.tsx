@@ -63,8 +63,11 @@ export function SavedIdeas({ onOpen }: { onOpen: (idea: Reopened) => void }) {
   }
 
   return (
-    <InfoDialog title={s.title} className="btn-quiet gap-2 text-sm" onOpen={load} onClose={close}
-      trigger={<><Icon name="clock" className="size-4" /> {s.title}</>}>
+    <InfoDialog title={s.title} className="size-11 rounded-full hover:bg-accent-wash hover:text-accent" onOpen={load} onClose={close}
+      trigger={<>
+        <span aria-hidden title={s.title} className="grid size-full place-items-center"><Icon name="clock" /></span>
+        <span className="sr-only">{s.title}</span>
+      </>}>
       <div ref={body} tabIndex={-1} aria-busy={busy} className="mt-4 text-soft outline-none">
         <div role="status">
           {busy && !ideas && <p>{s.loading}</p>}

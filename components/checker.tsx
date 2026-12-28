@@ -14,6 +14,7 @@ import { Header } from "./header";
 import { Composer } from "./composer";
 import { Progress } from "./progress";
 import { Results } from "./results";
+import { SavedIdeas } from "./saved-ideas";
 
 type Step = "write" | "checking" | "results";
 type Source = { text: string; document: boolean; shortened: boolean };
@@ -129,14 +130,15 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
         dirty={!!text || !!result || step === "checking"}
         onHome={() => step === "write" ? window.scrollTo(0, 0) : step === "checking" ? cancel() : go("write")}
         showFunds={step === "write"}
-      />
+      >
+        {step === "write" && <SavedIdeas onOpen={reopen} />}
+      </Header>
       <main id="main" tabIndex={-1} ref={top}>
         {step === "write" && (
           <>
             <Composer text={text} onChange={setText}
               onSubmit={() => check({ text, document: false, shortened: false })}
-              onDocument={(document, shortened) => check({ text: document, document: true, shortened })}
-              onReopen={reopen} />
+              onDocument={(document, shortened) => check({ text: document, document: true, shortened })} />
             {children}
           </>
         )}
