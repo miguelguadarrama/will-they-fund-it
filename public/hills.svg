@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
   <style>
+    /* tan(atan2) gives (height × 1440/320) / width without CSS length division. */
+    circle, g {
+      transform-box: fill-box;
+      transform: scaleX(min(1, tan(atan2(450vh, 100vw))));
+    }
+    circle { transform-origin: center }
+    g { transform-origin: left }
     @media (prefers-color-scheme: dark) {
       circle { fill: #ffe8ae }
       g { stroke: #9db9b4 }
