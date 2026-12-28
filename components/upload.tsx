@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { RETENTION_DAYS } from "@/lib/copy";
 import { format } from "@/lib/i18n";
 import { useHome, useLanguage } from "./language";
 import { DOCUMENT_TYPES, MAX_IDEA_LENGTH, readDocument } from "@/lib/read-document";
@@ -62,7 +63,7 @@ export function Upload({ onDocument }: { onDocument: (text: string, shortened: b
       </div>
       <div id="upload-terms" hidden={reading} className="mt-4 space-y-3 text-soft">
         <p>{t.document}</p>
-        <p>{u.send} {t.ai}</p>
+        <p>{format(u.send, { days: String(RETENTION_DAYS) })} {t.ai}</p>
         <p>{u.all}</p>
       </div>
 

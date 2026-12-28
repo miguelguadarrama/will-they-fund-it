@@ -131,6 +131,11 @@ test("keyboard navigation, accessibility and text resizing", async (t) => {
   await focused("dialog[open] .link");
   await page.keyboard.press("Escape");
 
+  await button("Your ideas").press("Enter");
+  assert.ok(await page.getByText("No saved ideas in this browser.").isVisible());
+  await audit("no saved ideas");
+  await page.keyboard.press("Escape");
+
   await button("Upload").press("Enter");
   await audit("upload");
   await page.locator("input[type=file]").setInputFiles({

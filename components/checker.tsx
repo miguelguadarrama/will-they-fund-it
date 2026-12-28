@@ -3,8 +3,11 @@
 import { useHome, useLanguage } from "./language";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { checkIdea } from "@/app/actions";
+import { ensureBrowserCode } from "@/lib/browser-code";
 import { assessedFund, checkFund } from "@/lib/check";
 import { runCheck, type Checked, type Progress as Steps } from "@/lib/run-check";
+import type { Reopened } from "@/lib/saved-check";
+import type { Locale } from "@/lib/i18n";
 import type { FundPack } from "@/lib/types";
 import { Footer } from "./footer";
 import { Header } from "./header";
@@ -14,6 +17,8 @@ import { Results } from "./results";
 
 type Step = "write" | "checking" | "results";
 type Source = { text: string; document: boolean; shortened: boolean };
+/** For a check opened from "Your ideas": when it was made, and whether a fund has changed since. */
+type Earlier = { checked: string; changed: boolean; lang: Locale };
 
 const RESULTS_HASH = "#results";
 const START: Steps = { read: false, done: [] };
@@ -24,7 +29,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
   const [step, setStep] = useState<Step>("write");
   const [text, setText] = useState("");
   const [progress, setProgress] = useState(START);
-  const [result, setResult] = useState<(Checked & { source: Source }) | null>(null);
+  const [result, setResult] = useState<(Checked & { source: Source; earlier?: Earlier }) | null>(null);
   const top = useRef<HTMLElement>(null);
   const moved = useRef(false);
   /** Goes up with each check, so the answers to a cancelled one are ignored. */
@@ -77,11 +82,25 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
     const id = ++run.current;
     setProgress(START);
     go("checking");
-    const checked = await runCheck(checkIdea(source.text, lang), source.text, funds, lang, home.reader, (steps) => {
+    const checked = await runCheck(checkIdea(source.text, lang, ensureBrowserCode(), source.shortened), source.text, funds, lang, home.reader, (steps) => {
       if (id === run.current) setProgress(steps);
     });
     if (id !== run.current) return;
     setResult({ ...checked, source });
+    go("results");
+  }
+
+  function reopen({ text, shortened, lang, checked, revisions, ...saved }: Reopened) {
+    setResult({
+      ...saved,
+      source: { text, document: false, shortened },
+      earlier: {
+        checked, lang,
+        // The same funds, with the same rules. Added and removed funds count as changes too.
+        changed: Object.keys(revisions).length !== funds.length ||
+          funds.some(({ id, revision }) => revisions[id] !== revision),
+      },
+    });
     go("results");
   }
 
@@ -92,6 +111,11 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
   }
 
   function edit() {
+    // Here the text comes from a saved idea, so the draft may be a different one.
+    if (result?.earlier && text !== result.source.text) {
+      if (text && !confirm(home.saved.replace)) return;
+      setText(result.source.text);
+    }
     // A document's text can be edited too, unless that would replace a draft.
     if (result?.source.document && !text) setText(result.source.text);
     go("write");
@@ -111,7 +135,8 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
           <>
             <Composer text={text} onChange={setText}
               onSubmit={() => check({ text, document: false, shortened: false })}
-              onDocument={(document, shortened) => check({ text: document, document: true, shortened })} />
+              onDocument={(document, shortened) => check({ text: document, document: true, shortened })}
+              onReopen={reopen} />
             {children}
           </>
         )}
@@ -120,6 +145,7 @@ export function Checker({ funds, children }: { funds: FundPack[]; children: Reac
           <Results
             summary={result.summary}
             shortened={result.source.shortened}
+            earlier={result.earlier}
             results={funds.map((fund) => {
               const assessment = result.assessments[fund.id];
               return assessment?.revision === fund.revision

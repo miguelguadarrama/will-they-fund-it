@@ -45,6 +45,8 @@ export async function readDocument(file: File, errors: Record<"format" | "large"
 
 export function tidy(text: string): string {
   return text
+    // A PDF can hold null characters. They split words for the basic check, and can't be saved.
+    .replace(/\0/g, "")
     .replace(/\r\n?/g, "\n")
     .replace(/[^\S\n]+/g, " ")
     .replace(/ ?\n ?/g, "\n")

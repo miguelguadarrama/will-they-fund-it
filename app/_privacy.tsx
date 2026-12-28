@@ -1,4 +1,5 @@
-import { APP_NAME, CONTACT_EMAIL } from "@/lib/copy";
+import { APP_NAME, CONTACT_EMAIL, RETENTION_DAYS } from "@/lib/copy";
+import { format } from "@/lib/i18n";
 import { language, messages } from "@/lib/i18n/server";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -16,10 +17,11 @@ export async function generateMetadata({ params }: Props) {
 /** The full policy. The dialog in components/privacy-notice.tsx shows only the essentials. */
 export default async function Privacy({ params }: Props) {
   const { common: t, privacy: p } = await messages(await language(params));
+  const days = String(RETENTION_DAYS);
   const sections = [
-    { title: p.idea, text: [t.privacy + " " + t.document, t.ai, t.sensitive] },
+    { title: p.idea, text: [format(t.privacy, { days }) + " " + t.document, format(p.saved, { days }), t.ai, t.sensitive] },
     { title: p.adding, text: [p.store] },
-    { title: p.statistics, text: [p.analytics] },
+    { title: p.statistics, text: [p.usage, p.analytics] },
     { title: p.cookies, text: [p.cookie, p.logs] },
     { title: t.use, text: [t.termsBody] },
   ];
